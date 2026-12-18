@@ -422,6 +422,13 @@ body.dark #quickModal .entry-sheet,body.dark #entryModal .entry-sheet{background
 body.dark #quickModal .field input,body.dark #quickModal .field select,body.dark #entryModal .field input,body.dark #entryModal .field select{background:#111a15;color:var(--ink);border-color:var(--line)}
 @media(max-width:380px){#quickModal,#entryModal{padding:8px}#quickModal .entry-sheet,#entryModal .entry-sheet{padding:17px;border-radius:14px;max-height:90dvh}#quickModal .quickform,#entryModal .entry-form{gap:11px}#quickModal .quickform>.formgrid{gap:10px}}
 @media(prefers-reduced-motion:reduce){#quickModal *,#entryModal *{animation:none!important;transition:none!important}}
+
+/* Entrada suave dos formulários */
+@keyframes financeModalBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes financeSheetRise{from{opacity:0;transform:translateY(54px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#quickModal.open,#entryModal.open{animation:financeModalBackdropIn .22s ease-out both}
+#quickModal.open .entry-sheet,#entryModal.open .entry-sheet{animation:financeSheetRise .34s cubic-bezier(.2,.78,.25,1) both!important;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){#quickModal.open,#entryModal.open{animation:none!important}#quickModal.open .entry-sheet,#entryModal.open .entry-sheet{animation:none!important;will-change:auto}}
 </style></head>
 <body>
 <div class="authback" id="authBack" style="display:none">
