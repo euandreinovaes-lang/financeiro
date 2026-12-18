@@ -457,6 +457,141 @@ body.dark #quickModal .field input,body.dark #quickModal .field select,body.dark
 }
 @media(max-height:700px){#investmentModal .investment-sheet{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}}
 @media(prefers-reduced-motion:reduce){#investmentModal.open,#investmentModal.open .investment-sheet{animation:none!important}}
+
+
+/* Identidade única e responsiva para Nova despesa, Nova receita e Novo lançamento */
+#quickModal,#entryModal{
+ align-items:center;justify-content:center;
+ padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));
+ background:rgba(4,18,12,.68);
+ -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+#quickModal .entry-sheet,#entryModal .entry-sheet{
+ position:relative;isolation:isolate;
+ width:min(460px,calc(100vw - 28px));
+ max-width:100%;max-height: min(86dvh,760px);
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+ padding:clamp(16px,4.5vw,23px);
+ border:1px solid color-mix(in srgb,var(--green) 28%,var(--line));
+ border-radius:22px;
+ background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 94%,var(--green)));
+ color:var(--ink);
+ box-shadow:0 24px 68px rgba(0,0,0,.27),inset 0 1px 0 rgba(255,255,255,.3);
+}
+#quickModal .entry-sheet:before,#entryModal .entry-sheet:before{
+ content:"";position:absolute;z-index:-1;top:0;left:16%;right:16%;height:2px;
+ background:linear-gradient(90deg,transparent,var(--green),#78dfad,transparent);
+}
+#quickModal .sheethead,#entryModal .sheethead{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line);
+}
+#quickModal .sheethead h3,#entryModal .sheethead h3{
+ margin:0;color:var(--ink);font-size:clamp(18px,4.8vw,21px);
+ line-height:1.2;font-weight:800;letter-spacing:-.45px;
+}
+#quickModal .entry-subtitle,#entryModal .entry-subtitle{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.4}
+#quickModal .close,#entryModal .close{
+ width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);
+ border-radius:12px;background:color-mix(in srgb,var(--card) 82%,var(--green));
+ color:var(--muted);font-size:21px;line-height:1;box-shadow:none;
+}
+#quickModal .quickform,#entryModal .entry-form{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:start;gap:12px;min-width:0;
+}
+#quickModal .quickform>.field,#quickModal .quickform>.quicktype,
+#quickModal .quickform>.formgrid,#quickModal .quickform>.submit,
+#quickModal .quickform>.entry-more,#entryModal .entry-form>.full,
+#entryModal .entry-form>.entry-actions{
+ grid-column:1/-1;min-width:0;
+}
+#quickModal .quickform>.field,#entryModal .entry-form>.field,
+#quickModal .quickform>.formgrid .field{min-width:0;width:100%;margin:0}
+#quickModal .field label,#entryModal .field label{
+ display:block;margin:0 0 6px 2px;color:var(--muted);
+ font-size:11px;font-weight:700;line-height:1.3;
+}
+#quickModal .field input,#quickModal .field select,
+#entryModal .field input,#entryModal .field select{
+ display:block;width:100%;max-width:100%;min-width:0;height:46px;min-height:46px;
+ padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+ background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;
+ line-height:1.25;font-weight:500;box-shadow:inset 0 1px 2px rgba(0,0,0,.035);
+ appearance:auto;-webkit-appearance:auto;outline:none;
+}
+#quickModal .field input:focus,#quickModal .field select:focus,
+#entryModal .field input:focus,#entryModal .field select:focus{
+ border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 16%,transparent);
+}
+#quickModal .quickform>.formgrid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;
+}
+#quickModal .quicktype{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#quickModal .quicktype button{
+ min-width:0;height:44px;padding:9px 12px;border:1px solid var(--line);
+ border-radius:12px;background:var(--bg);color:var(--muted);
+ font-size:14px;font-weight:750;box-shadow:none;transform:none;animation:none;
+}
+#quickModal .quicktype button.active{
+ border-color:var(--green);background:var(--mint);color:var(--green);
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--green) 25%,transparent);
+}
+#quickModal .quicktype button::before,#quickModal .quicktype button::after,
+#quickModal .submit::before,#quickModal .submit::after,
+#entryModal .submit::before,#entryModal .submit::after{display:none!important;content:none!important}
+#quickModal .submit,#entryModal .submit{
+ width:100%;min-width:0;height:49px;min-height:49px;margin:3px 0 0;padding:0 16px;
+ border:0;border-radius:13px;background:linear-gradient(110deg,var(--green),color-mix(in srgb,var(--green) 72%,#47d995));
+ color:#fff;font-size:14px;font-weight:800;letter-spacing:.15px;
+ box-shadow:0 8px 20px color-mix(in srgb,var(--green) 20%,transparent);
+ animation:none;transform:none;
+}
+#quickModal .entry-more{
+ min-height:38px;padding:8px;border:0;background:transparent;color:var(--muted);
+ font-size:12px;font-weight:650;
+}
+#entryModal .entry-actions{display:grid;grid-template-columns:1fr;gap:9px}
+#entryModal .danger{min-height:44px;margin:0!important;border-radius:12px}
+body.dark #quickModal .entry-sheet,body.dark #entryModal .entry-sheet{
+ background:linear-gradient(145deg,#1b2520,#1b2a22);border-color:var(--line);color:var(--ink);
+}
+body.dark #quickModal .field input,body.dark #quickModal .field select,
+body.dark #entryModal .field input,body.dark #entryModal .field select{background:#111a15;color:var(--ink);border-color:var(--line)}
+#quickModal.open,#entryModal.open{animation:financeModalBackdropIn .22s ease-out both}
+#quickModal.open .entry-sheet,#entryModal.open .entry-sheet{
+ animation:financeSheetRise .36s cubic-bezier(.2,.78,.25,1) both!important;
+ will-change:transform,opacity;
+}
+@media(max-width:390px){
+ #quickModal,#entryModal{
+  align-items:center;padding:calc(8px + env(safe-area-inset-top)) 9px calc(8px + env(safe-area-inset-bottom));
+ }
+ #quickModal .entry-sheet,#entryModal .entry-sheet{
+  width:100%;max-height:88dvh;padding:17px 14px;
+  border-radius:19px;
+ }
+ #quickModal .quickform,#entryModal .entry-form{gap:10px}
+ #quickModal .quickform>.formgrid{gap:10px}
+ #quickModal .field input,#quickModal .field select,
+ #entryModal .field input,#entryModal .field select{height:44px;min-height:44px;padding:9px 10px}
+}
+@media(max-width:340px){
+ #quickModal .quickform>.formgrid,#entryModal .entry-form{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-height:680px){
+ #quickModal .entry-sheet,#entryModal .entry-sheet{
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 18px);
+ }
+ #quickModal .sheethead,#entryModal .sheethead{margin-bottom:12px;padding-bottom:10px}
+ #quickModal .quickform,#entryModal .entry-form{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ #quickModal.open,#entryModal.open,#quickModal.open .entry-sheet,#entryModal.open .entry-sheet{
+  animation:none!important;will-change:auto;
+ }
+}
+
 </style></head>
 <body>
 <div class="authback" id="authBack" style="display:none">
