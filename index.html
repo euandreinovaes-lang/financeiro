@@ -773,16 +773,19 @@ document.addEventListener('click',e=>{
  target.style.overflow='hidden';target.appendChild(ripple);setTimeout(()=>ripple.remove(),650);
 });
 
+let saveToastTimer=null;
 function transactionSavedFeedback(type,desc,value){
  let toast=document.getElementById('saveToast');
- if(!toast){toast=document.createElement('div');toast.id='saveToast';toast.className='save-toast';document.body.appendChild(toast)}
+ if(!toast){toast=document.createElement('div');toast.id='saveToast';toast.className='save-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}
+ if(saveToastTimer){clearTimeout(saveToastTimer);saveToastTimer=null;}
+ toast.classList.remove('show');
  const expense=type==='Despesa';
  toast.innerHTML=`<span class="toast-icon">${expense?'✓':'↗'}</span><span>${expense?'Despesa salva!':'Receita adicionada!'}<small>${esc(desc)} · ${fmt(value)}</small></span>`;
  requestAnimationFrame(()=>toast.classList.add('show'));
  const colors=expense?['#ed7968','#ffc078','#ffffff']:['#20c879','#a7f3c8','#ffffff','#6ee7b7'];
  const x=window.innerWidth/2,y=48;
  for(let i=0;i<22;i++){const bit=document.createElement('i');bit.className='save-spark';bit.style.left=x+'px';bit.style.top=y+'px';bit.style.background=colors[i%colors.length];bit.style.setProperty('--dx',(Math.random()*240-120)+'px');bit.style.setProperty('--dy',(expense?1:-1)*(Math.random()*190+45)+'px');document.body.appendChild(bit);setTimeout(()=>bit.remove(),950)}
- setTimeout(()=>toast.classList.remove('show'),2600);
+ saveToastTimer=setTimeout(()=>{toast.classList.remove('show');setTimeout(()=>{if(toast.isConnected&&!toast.classList.contains('show'))toast.remove();saveToastTimer=null;},500)},2200);
 }
 
 $('quickForm').onsubmit=e=>{e.preventDefault();const value=Number($('quickValue').value),desc=$('quickDesc').value.trim(),date=$('quickDate').value;if(!desc||!Number.isFinite(value)||value<=0||!date||!$('quickCategory').value){alert('Informe descrição, valor, categoria e data válida.');return}const category=$('quickCategory').value;const item={id:makeId('tx'),_updatedAt:new Date().toISOString(),type:quickType,value,desc,category,classification:quickType==='Despesa'?$('quickClass').value:'Essencial',date,status:$('quickStatus').value,due:'',payment:'',note:'',reason:quickType==='Despesa'?$('quickReason').value.trim():'',card:''};db.items.unshift(item);if(persist()){$('quickModal').classList.remove('open');transactionSavedFeedback(quickType,desc,value)}};
