@@ -429,6 +429,34 @@ body.dark #quickModal .field input,body.dark #quickModal .field select,body.dark
 #quickModal.open,#entryModal.open{animation:financeModalBackdropIn .22s ease-out both}
 #quickModal.open .entry-sheet,#entryModal.open .entry-sheet{animation:financeSheetRise .34s cubic-bezier(.2,.78,.25,1) both!important;will-change:transform,opacity}
 @media(prefers-reduced-motion:reduce){#quickModal.open,#entryModal.open{animation:none!important}#quickModal.open .entry-sheet,#entryModal.open .entry-sheet{animation:none!important;will-change:auto}}
+
+/* Painel futurista de aporte, dimensionado para telas móveis */
+#investmentModal{align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));background:rgba(3,16,11,.68);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+#investmentModal .investment-sheet{position:relative;isolation:isolate;width:min(420px,calc(100vw - 28px));max-height:min(76dvh,620px);overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,5vw,24px);border:1px solid color-mix(in srgb,var(--green) 30%,var(--line));border-radius:24px;background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--card) 91%,var(--green)));box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.32);animation:none}
+#investmentModal .investment-sheet:before{content:"";position:absolute;z-index:-1;inset:0 18% auto;height:2px;background:linear-gradient(90deg,transparent,var(--green),#7de5b1,transparent);opacity:.9}
+#investmentModal .sheethead{align-items:center;margin:0 0 20px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+#investmentModal .investment-heading{display:grid;gap:4px;min-width:0}
+#investmentModal .investment-kicker{font-size:9px;letter-spacing:1.8px;font-weight:800;color:var(--green)}
+#investmentModal .sheethead h3{font-size:21px;letter-spacing:-.5px;font-weight:800;color:var(--ink)}
+#investmentModal .close{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 82%,var(--green));color:var(--muted)}
+#investmentModal #investmentForm{gap:13px}
+#investmentModal .field{min-width:0}
+#investmentModal .field label{font-size:11px;letter-spacing:.2px;color:var(--muted);margin:0 0 7px 2px}
+#investmentModal .field input,#investmentModal .field select{display:block;width:100%;min-width:0;min-height:48px;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--bg);color:var(--ink);font:500 16px/1.25 inherit;outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.035);appearance:auto}
+#investmentModal .field input:focus,#investmentModal .field select:focus{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 17%,transparent)}
+#investmentModal .submit{min-height:49px;margin-top:3px;border-radius:14px;background:linear-gradient(110deg,var(--green),color-mix(in srgb,var(--green) 72%,#47d995));box-shadow:0 8px 18px color-mix(in srgb,var(--green) 22%,transparent);font-size:14px;letter-spacing:.2px}
+#investmentModal .danger{min-height:43px;border-radius:12px}
+#investmentModal.open{animation:financeModalBackdropIn .22s ease-out both}
+#investmentModal.open .investment-sheet{animation:financeSheetRise .36s cubic-bezier(.2,.78,.25,1) both}
+@media(max-width:430px){
+ #investmentModal{padding-left:14px;padding-right:14px}
+ #investmentModal .investment-sheet{width:min(100%,402px);max-height:min(74dvh,620px);padding:19px;border-radius:22px}
+ #investmentModal .sheethead{margin-bottom:16px}
+ #investmentModal #investmentForm{gap:11px}
+ #investmentModal .field input,#investmentModal .field select{min-height:47px;padding:10px 12px;font-size:16px}
+}
+@media(max-height:700px){#investmentModal .investment-sheet{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}}
+@media(prefers-reduced-motion:reduce){#investmentModal.open,#investmentModal.open .investment-sheet{animation:none!important}}
 </style></head>
 <body>
 <div class="authback" id="authBack" style="display:none">
@@ -574,7 +602,7 @@ body.dark #quickModal .field input,body.dark #quickModal .field select,body.dark
  </form>
 </div></div>
 <div class="modal" id="cardModal"><div class="sheet"><div class="sheethead"><h3>Novo cartão</h3><button class="close" onclick="$('cardModal').classList.remove('open')">×</button></div><form id="cardForm" class="formgrid"><div class="field full"><label>Nome do cartão</label><input id="cardName" required placeholder="Ex.: Cartão principal"></div><div class="field"><label>Banco</label><input id="cardBank" placeholder="Banco"></div><div class="field"><label>Limite (R$)</label><input id="cardLimit" type="number" min="0" step=".01"></div><div class="field"><label>Fechamento</label><input id="cardClose" type="number" min="1" max="31"></div><div class="field"><label>Vencimento</label><input id="cardDue" type="number" min="1" max="31"></div><div class="field full"><button class="submit">Salvar cartão</button></div></form></div></div>
-<div class="modal" id="investmentModal"><div class="sheet"><div class="sheethead"><h3 id="investmentTitle">Novo aporte</h3><button class="close" onclick="closeInvestment()">×</button></div><form id="investmentForm" class="formgrid"><input type="hidden" id="investmentId"><div class="field"><label>Movimentação</label><select id="investmentType"><option value="Aporte">Aporte</option><option value="Resgate">Resgate</option></select></div><div class="field"><label>Valor (R$)</label><input id="investmentValue" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="0,00"></div><div class="field full"><label>Descrição</label><input id="investmentDesc" maxlength="100" placeholder="Ex.: Reserva CDI" required></div><div class="field full"><label>Data da movimentação</label><input id="investmentDate" type="date" required></div><div class="field full"><button class="submit">Salvar movimentação</button></div><div class="field full"><button type="button" class="danger" id="deleteInvestmentBtn" onclick="deleteInvestment()" style="display:none;width:100%">Excluir movimentação</button></div></form></div></div>
+<div class="modal" id="investmentModal"><div class="sheet investment-sheet"><div class="sheethead"><div class="investment-heading"><span class="investment-kicker">INVESTIMENTO • CDI</span><h3 id="investmentTitle">Novo aporte</h3></div><button class="close" onclick="closeInvestment()">×</button></div><form id="investmentForm" class="formgrid"><input type="hidden" id="investmentId"><div class="field"><label>Movimentação</label><select id="investmentType"><option value="Aporte">Aporte</option><option value="Resgate">Resgate</option></select></div><div class="field"><label>Valor (R$)</label><input id="investmentValue" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="0,00"></div><div class="field full"><label>Descrição</label><input id="investmentDesc" maxlength="100" placeholder="Ex.: Reserva CDI" required></div><div class="field full"><label>Data da movimentação</label><input id="investmentDate" type="date" required></div><div class="field full"><button class="submit">Salvar movimentação</button></div><div class="field full"><button type="button" class="danger" id="deleteInvestmentBtn" onclick="deleteInvestment()" style="display:none;width:100%">Excluir movimentação</button></div></form></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
