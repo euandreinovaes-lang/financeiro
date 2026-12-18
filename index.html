@@ -559,8 +559,30 @@ $('accountPasswordForm').onsubmit=async e=>{
  if(password.length<8){$('accountPasswordMessage').textContent='Use uma senha com pelo menos 8 caracteres.';return;}
  if(password!==confirmPassword){$('accountPasswordMessage').textContent='As senhas não coincidem.';return;}
  const btn=$('accountPasswordSubmit');btn.disabled=true;$('accountPasswordMessage').textContent='Atualizando senha...';
- try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;$('accountPasswordMessage').textContent='Senha atualizada com sucesso. Sua conta e seus dados continuam os mesmos.';$('accountNewPassword').value='';$('accountConfirmPassword').value='';}
- catch(err){$('accountPasswordMessage').textContent=err.message||'Não foi possível atualizar a senha.';}finally{btn.disabled=false;}
+ try{
+  let {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  let session=sessionData?.session||null;
+  if(!session){
+   const refreshed=await supabaseClient.auth.refreshSession();
+   if(refreshed.error)throw refreshed.error;
+   session=refreshed.data?.session||null;
+  }
+  if(!session||session.user?.id!==currentUser.id){
+   $('accountPasswordMessage').textContent='Sua sessão de acesso expirou ou não está disponível. Feche esta janela, saia da conta e entre novamente; depois tente atualizar a senha.';
+   return;
+  }
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error)throw error;
+  $('accountPasswordMessage').textContent='Senha atualizada com sucesso. Sua conta e seus dados continuam os mesmos.';
+  $('accountNewPassword').value='';$('accountConfirmPassword').value='';
+ }
+ catch(err){
+  const message=String(err?.message||'');
+  $('accountPasswordMessage').textContent=/session missing|refresh token|session not found/i.test(message)
+   ?'O Supabase não encontrou uma sessão válida. Entre novamente na sua conta e tente outra vez.'
+   :(message||'Não foi possível atualizar a senha.');
+ }finally{btn.disabled=false;}
 };
 function updateAccountMenu(){
   const b=$('connectAccountBtn'),settings=$('accountSettingsBtn');
