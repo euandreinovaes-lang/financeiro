@@ -357,6 +357,39 @@ body.investment-mode header #investHeaderSummary{display:block!important}
 .field select,.quickform select,select{display:block;width:100%;max-width:100%;min-width:0;min-height:42px;padding:9px 36px 9px 11px;border:1px solid var(--line);border-radius:10px;background-color:var(--card);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2378847e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;color:var(--ink);font-size:16px;line-height:1.25;appearance:none;-webkit-appearance:none;box-sizing:border-box}
 body.dark .field select,body.dark .quickform select,body.dark select{background-color:#1b2520;color:var(--ink);border-color:var(--line);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a1b0a7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
 @media(max-width:600px){.field select,.quickform select,select{min-height:42px;padding:9px 34px 9px 10px;font-size:16px}.invest-header-summary{margin-top:11px}.invest-header-values>div{padding:9px 9px}.invest-header-values small{font-size:9px}.invest-header-values b{font-size:clamp(12px,3.7vw,15px)}.invest-header-month{gap:8px}.invest-header-month input{min-height:36px}}
+
+/* Ajuste de proporção: formulários e cartões de lançamento */
+#quickModal .sheet,#entryModal .sheet{width:min(480px,100%);padding:18px;max-height:90dvh;overflow-y:auto}
+#quickModal .quickform{gap:10px}
+#quickModal .quickform>div>label{display:block;margin:0 0 5px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+#quickModal .quickform input,#quickModal .quickform select,#entryModal .field input,#entryModal .field select{width:100%;min-width:0;height:44px;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font-size:16px;line-height:1.2;box-shadow:none;transform:none}
+#quickModal .quicktype{gap:8px}
+#quickModal .quicktype button{height:42px;padding:8px 10px;border-radius:9px;font-size:14px;box-shadow:none;transform:none}
+#quickModal .quicktype button.active{box-shadow:inset 0 0 0 1px var(--green);transform:none}
+#quickModal .quicktype button.active::after{display:none}
+#quickModal .formgrid,#entryModal .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#quickModal .field,#entryModal .field{min-width:0;animation:none!important}
+#quickModal .field label,#entryModal .field label{font-size:11px;margin:0 0 5px 2px}
+#quickModal .submit,#entryModal .submit{height:46px;min-height:46px;margin-top:3px;padding:10px 14px;border-radius:9px;font-size:14px;animation:none!important;box-shadow:none!important}
+#quickModal .submit::before,#quickModal .submit::after,#entryModal .submit::before,#entryModal .submit::after{display:none!important}
+#quickModal .quickform>div,#quickModal .quickform>.formgrid,#quickModal .quickform>.submit,#entryModal #entryForm>.field,#entryModal #entryForm>.submit{animation:none!important;filter:none!important;transform:none!important}
+#quickModal .sheet,#entryModal .sheet{animation:none!important}
+#quickModal .field input:focus,#quickModal .field select:focus,#entryModal .field input:focus,#entryModal .field select:focus{box-shadow:0 0 0 2px #11965a20!important;transform:none!important}
+.tx{display:flex;align-items:center;gap:10px;padding:11px 2px;min-width:0;animation:none!important;transform:none!important}
+.tx:hover{padding-left:2px;transform:none;box-shadow:none}
+.txmain{flex:1;min-width:0}
+.txright{flex:0 0 auto;min-width:82px;text-align:right;white-space:nowrap}
+.symbol{width:30px;height:30px;flex:0 0 30px;border-radius:8px;font-size:15px}
+.save-toast{min-width:0;width:max-content;max-width:calc(100vw - 32px);padding:11px 15px;border-radius:10px;box-shadow:0 5px 18px #173b2920;animation:none!important}
+.save-toast .toast-icon,.save-spark{display:none!important}
+@media(max-width:420px){
+ #quickModal .sheet,#entryModal .sheet{padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:calc(92dvh - env(safe-area-inset-top));border-radius:18px 18px 0 0}
+ #quickModal .formgrid,#entryModal .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #quickModal .quickform input,#quickModal .quickform select,#entryModal .field input,#entryModal .field select{height:43px;min-height:43px;padding:8px;font-size:16px}
+ #quickModal .field label,#entryModal .field label{font-size:10px}
+ #quickModal .quickform{gap:9px}
+}
+@media(max-width:340px){#quickModal .formgrid,#entryModal .formgrid{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <div class="authback" id="authBack" style="display:none">
@@ -393,7 +426,6 @@ body.dark .field select,body.dark .quickform select,body.dark select{background-
    <div><small>Investimentos • 100% CDI</small><b id="homeInvestGross">Consultar saldo estimado ›</b><span id="homeInvestNet">Acompanhe seu rendimento</span></div>
    <span class="home-invest-icon">↗</span>
   </div>
-  <div class="sectiontitle">Últimas transações <span class="muted" onclick="showPage('statement')">Ver extrato ›</span></div><div class="panel" id="homeTransactions"></div>
  </section>
  <section id="expenses" class="page">
   <div class="spending-chart"><div id="spendingChart"></div><div id="spendingDetail" class="spend-detail" hidden></div></div>
@@ -670,7 +702,7 @@ function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
 function showPage(id){document.body.classList.toggle('investment-mode',id==='investments');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
-function txHTML(t){let sym=t.type==='Receita'?'↗':(t.category==='Alimentação'?'●':'↘');let status=t.status==='Pago'?(t.type==='Receita'?'Recebido':'Pago'):(t.due&&t.due<localDate()?'Vencido':(t.type==='Receita'?'A receber':'A pagar'));let cls=t.status==='Pago'?'':(status==='Vencido'?'late':'pending');return `<div class="tx" onclick="editEntry('${t.id}')"><div class="symbol ${t.type==='Receita'?'in':'out'}">${sym}</div><div class="txmain"><div class="txname">${esc(t.desc)}</div><div class="txmeta">${esc(t.category)} • ${dateBR(t.date)}${t.type==='Despesa'&&t.classification==='Desnecessário'?' • Supérfluo':''}${t.card?' • '+esc(t.card):''}</div>${t.type==='Despesa'&&t.reason?`<div class="txmeta">Motivo: ${esc(t.reason)}</div>`:''}</div></div><div class="txright"><div class="txvalue ${t.type==='Receita'?'green':'red'}">${t.type==='Receita'?'+':'−'} ${fmt(t.value)}</div><div class="status ${cls}">${status}</div></div></div>`}
+function txHTML(t){let sym=t.type==='Receita'?'＋':'−';let status=t.status==='Pago'?(t.type==='Receita'?'Recebido':'Pago'):(t.due&&t.due<localDate()?'Vencido':(t.type==='Receita'?'A receber':'A pagar'));let cls=t.status==='Pago'?'':(status==='Vencido'?'late':'pending');return `<div class="tx" onclick="editEntry('${t.id}')"><div class="symbol ${t.type==='Receita'?'in':'out'}">${sym}</div><div class="txmain"><div class="txname">${esc(t.desc)}</div><div class="txmeta">${esc(t.category)} • ${dateBR(t.date)}${t.type==='Despesa'&&t.classification==='Desnecessário'?' • Supérfluo':''}${t.card?' • '+esc(t.card):''}</div>${t.type==='Despesa'&&t.reason?`<div class="txmeta">Motivo: ${esc(t.reason)}</div>`:''}</div><div class="txright"><div class="txvalue ${t.type==='Receita'?'green':'red'}">${t.type==='Receita'?'+':'−'} ${fmt(t.value)}</div><div class="status ${cls}">${status}</div></div></div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function listHTML(items){return items.length?items.map(txHTML).join(''):'<div class="empty">Nada por aqui ainda. Toque no + para adicionar.</div>'}
 // Investimentos: CDI diário oficial BCB/SGS série 12 (% ao dia).
@@ -842,7 +874,7 @@ function openBalanceDetails(){
 function closeBalanceDetails(){const el=$('balanceDetailsContent'),btn=document.querySelector('.balance-details-btn');if(el)el.hidden=true;if(btn){btn.textContent='Ver detalhes ›';btn.setAttribute('aria-expanded','false')}}
 function render(){let arr=monthItems(),inc=sum(arr,'Receita'),exp=sum(arr,'Despesa'),pend=sum(arr,'Despesa','Pendente'),received=sum(arr,'Receita','Pago'),paidExpenses=sum(arr,'Despesa','Pago');$('monthName').textContent=new Date(month+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('totalBalance').textContent=fmt(received-paidExpenses);$('headIncome').textContent=fmt(inc);$('headExpense').textContent=fmt(exp);$('received').textContent=fmt(received);$('toPay').textContent=fmt(pend);
 renderSpendingChart(arr);$('budgetAmount').textContent=db.budget?fmt(db.budget):'Não definido';let pct=db.budget?Math.min(100,exp/db.budget*100):0;$('budgetPercent').textContent=db.budget?Math.round(pct)+'% usado':'';$('budgetProgress').style.width=pct+'%';$('budgetRemaining').textContent=db.budget?(exp>db.budget?'Limite excedido em '+fmt(exp-db.budget):'Ainda pode gastar '+fmt(db.budget-exp)):'Defina seu limite mensal para acompanhar o orçamento.';let homeInv=cdiCalc();$('homeInvestGross').textContent=investmentMovements().length?fmt(homeInv.gross)+' estimados ›':'Adicionar primeiro aporte ›';$('homeInvestNet').textContent=investmentMovements().length?'Aplicado líquido: '+fmt(homeInv.net):'Veja seus investimentos e rendimento';
-let sorted=arr.slice().sort((a,b)=>b.date.localeCompare(a.date));$('homeTransactions').innerHTML=listHTML(sorted.slice(0,5));$('upcoming').innerHTML=listHTML(arr.filter(x=>x.status==='Pendente').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date)).slice(0,4));
+$('upcoming').innerHTML=listHTML(arr.filter(x=>x.status==='Pendente').sort((a,b)=>(a.due||a.date).localeCompare(b.due||b.date)).slice(0,4));
 let ex=arr.filter(x=>x.type==='Despesa'),incomes=arr.filter(x=>x.type==='Receita');
 let unnecessary=ex.filter(x=>x.classification==='Desnecessário');$('unnecessaryTotal').textContent=fmt(sum(unnecessary));$('unnecessaryCount').textContent=unnecessary.length;$('unnecessaryLargest').textContent=fmt(Math.max(0,...unnecessary.map(x=>+x.value||0)));let uq=$('unnecessarySearch').value.toLowerCase();$('unnecessaryList').innerHTML=listHTML(unnecessary.filter(x=>(x.desc+' '+x.category).toLowerCase().includes(uq)).slice().sort((a,b)=>b.date.localeCompare(a.date)));$('expenseTotalPage').textContent=fmt(sum(ex));$('expensePendingPage').textContent=fmt(sum(ex,null,'Pendente'));$('incomeTotalPage').textContent=fmt(sum(incomes));$('incomePendingPage').textContent=fmt(sum(incomes,null,'Pendente'));const incomePaid=sum(incomes,'Receita','Pago'),incomePending=sum(incomes,'Receita','Pendente'),incomeAll=incomePaid+incomePending,incomePct=incomeAll?incomePaid/incomeAll*100:0;$('incomeProgressLabel').textContent=Math.round(incomePct)+'% recebido';const paidBar=$('incomeProgressPaid'),pendingBar=$('incomeProgressPending');paidBar.style.width='0%';pendingBar.style.width='0%';requestAnimationFrame(()=>{paidBar.style.width=incomePct+'%';pendingBar.style.width=(100-incomePct)+'%'});$('expenseCount').textContent=ex.length+' lançamentos';
 let q=$('expenseSearch').value.toLowerCase();$('expenseList').innerHTML=listHTML(ex.filter(x=>(filters.expense==='Todos'||(filters.expense==='Desnecessário'?x.classification==='Desnecessário':x.status===filters.expense))&&(!q||(x.desc+' '+x.category).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)));
@@ -865,31 +897,17 @@ function openQuickEntry(initialType='Despesa'){quickType=initialType;$('quickExp
 function quickSetType(type){quickType=type;$('quickExpense').classList.toggle('active',type==='Despesa');$('quickIncome').classList.toggle('active',type==='Receita');$('quickClass').disabled=type==='Receita';$('quickReasonWrap').style.display=type==='Despesa'?'':'none';if(type==='Receita')$('quickClass').value='Essencial';$('quickDesc').placeholder=type==='Receita'?'Ex.: salário, reembolso, venda':'Ex.: mercado, combustível, conta'}
 
 
-// Microinterações globais para navegação, filtros, ações e controles de todo o app.
-document.addEventListener('click',e=>{
- const target=e.target.closest('button,.navitem,.tx,.spend-col,.drawer button');
- if(!target||target.disabled||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- const rect=target.getBoundingClientRect(),ripple=document.createElement('span');
- ripple.className='global-ripple';ripple.style.left=(e.clientX-rect.left)+'px';ripple.style.top=(e.clientY-rect.top)+'px';
- if(getComputedStyle(target).position==='static')target.style.position='relative';
- target.style.overflow='hidden';target.appendChild(ripple);setTimeout(()=>ripple.remove(),650);
-});
-
 let saveToastTimer=null;
 function transactionSavedFeedback(type,desc,value){
  let toast=document.getElementById('saveToast');
  if(!toast){toast=document.createElement('div');toast.id='saveToast';toast.className='save-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}
- if(saveToastTimer){clearTimeout(saveToastTimer);saveToastTimer=null;}
+ if(saveToastTimer)clearTimeout(saveToastTimer);
  toast.classList.remove('show');
  const expense=type==='Despesa';
- toast.innerHTML=`<span class="toast-icon">${expense?'✓':'↗'}</span><span>${expense?'Despesa salva!':'Receita adicionada!'}<small>${esc(desc)} · ${fmt(value)}</small></span>`;
+ toast.textContent=(expense?'Despesa salva: ':'Receita salva: ')+desc+' · '+fmt(value);
  requestAnimationFrame(()=>toast.classList.add('show'));
- const colors=expense?['#ed7968','#ffc078','#ffffff']:['#20c879','#a7f3c8','#ffffff','#6ee7b7'];
- const x=window.innerWidth/2,y=48;
- for(let i=0;i<22;i++){const bit=document.createElement('i');bit.className='save-spark';bit.style.left=x+'px';bit.style.top=y+'px';bit.style.background=colors[i%colors.length];bit.style.setProperty('--dx',(Math.random()*240-120)+'px');bit.style.setProperty('--dy',(expense?1:-1)*(Math.random()*190+45)+'px');document.body.appendChild(bit);setTimeout(()=>bit.remove(),950)}
- saveToastTimer=setTimeout(()=>{toast.classList.remove('show');setTimeout(()=>{if(toast.isConnected&&!toast.classList.contains('show'))toast.remove();saveToastTimer=null;},500)},2200);
+ saveToastTimer=setTimeout(()=>{toast.classList.remove('show');saveToastTimer=null},2200);
 }
-
 $('quickForm').onsubmit=e=>{e.preventDefault();const value=Number($('quickValue').value),desc=$('quickDesc').value.trim(),date=$('quickDate').value;if(!desc||!Number.isFinite(value)||value<=0||!date||!$('quickCategory').value){alert('Informe descrição, valor, categoria e data válida.');return}const category=$('quickCategory').value;const item={id:makeId('tx'),_updatedAt:new Date().toISOString(),type:quickType,value,desc,category,classification:quickType==='Despesa'?$('quickClass').value:'Essencial',date,status:$('quickStatus').value,due:'',payment:'',note:'',reason:quickType==='Despesa'?$('quickReason').value.trim():'',card:''};db.items.unshift(item);if(persist()){$('quickModal').classList.remove('open');transactionSavedFeedback(quickType,desc,value)}};
 function deleteCurrentEntry(){const id=$('entryId').value;if(!id)return;if(confirm('Tem certeza de que deseja excluir este lançamento?')){const before=db.items.length;markDeleted('items',id);db.items=db.items.filter(x=>String(x.id)!==String(id));if(before===db.items.length){alert('Este lançamento já não está disponível.');return}if(persist())closeModal()}}
 function exportBackup(){const data=JSON.stringify({app:'Meu Financeiro',version:2,exportedAt:new Date().toISOString(),...db},null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup-meu-financeiro-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
