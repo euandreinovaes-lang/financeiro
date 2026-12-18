@@ -644,45 +644,64 @@ async function refreshCdi(force=false){
  const lastCheck=cdiLastSync?new Date(cdiLastSync):null;
  if(!force&&lastCheck&&!Number.isNaN(lastCheck.getTime())&&lastCheck.toISOString().slice(0,10)===today)return;
  cdiLoading=true;
- cdiStatusMessage='Consultando a série diária oficial do CDI no Banco Central...';
+ cdiStatusMessage='Consultando e validando a taxa diária oficial do CDI...';
  const statusEl=$('cdiStatus');if(statusEl)statusEl.textContent=cdiStatusMessage;
+ let serverUpdated=false,serverError='';
  try{
-  // Busca todo o histórico desde o primeiro aporte, em blocos inferiores a 10 anos
-  // (limite aplicado pelo SGS para séries diárias), para não calcular rendimento parcial
-  // quando o usuário ficou vários dias sem abrir o projeto.
-  const movements=investmentMovements();
-  const firstDate=movements.length?movements[0].date:'';
-  const toBR=d=>{const [y,m,day]=d.split('-');return `${day}/${m}/${y}`};
-  const addYears=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setFullYear(d.getFullYear()+n);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)};
-  const updatedRates={...cdiRates};
-  const ranges=[];
-  if(firstDate){let start=firstDate;while(start<=today){const end=addYears(start,9)>today?today:addYears(start,9);ranges.push([start,end]);const next=new Date(end+'T12:00:00');next.setDate(next.getDate()+1);start=next.toISOString().slice(0,10)}}
-  else ranges.push(['','']);
-  for(const [start,end] of ranges){
-   const url=start
-    ?'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial='+encodeURIComponent(toBR(start))+'&dataFinal='+encodeURIComponent(toBR(end))
-    :'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados/ultimos/10?formato=json';
-   const response=await fetch(url,{cache:'no-store'});
-   if(!response.ok)throw new Error('Banco Central respondeu com HTTP '+response.status+'. O último CDI salvo será mantido.');
-   const rows=await response.json();
-   if(!Array.isArray(rows))throw new Error('Formato inesperado recebido do Banco Central.');
-   for(const row of rows){
-    const [d,m,y]=String(row.data||'').split('/');
-    const iso=`${y}-${m}-${d}`;const value=Number(String(row.valor||'').replace(',','.'));
-    if(/^\d{4}-\d{2}-\d{2}$/.test(iso)&&Number.isFinite(value)&&value>=0)updatedRates[iso]=value;
+  if(currentUser&&supabaseClient){
+   try{
+    const {data:result,error:invokeError}=await supabaseClient.functions.invoke('atualizar-cdi');
+    if(invokeError)throw invokeError;
+    if(!result||result.ok!==true)throw new Error(result?.error||'O servidor não confirmou a atualização do CDI.');
+    const {data:row,error:readError}=await supabaseClient.from('user_finance_data').select('data').eq('user_id',currentUser.id).maybeSingle();
+    if(readError)throw readError;
+    const payload=row?.data?.cdi;
+    if(!payload||!payload.rates||!Object.keys(payload.rates).length)throw new Error('A atualização foi executada, mas não consegui confirmar as taxas gravadas na nuvem.');
+    db.cdi=payload;
+    applyCdiPayload(payload);
+    try{localStorage.setItem(STORE,JSON.stringify(db));lastPersistedSnapshot=JSON.stringify(db)}catch(e){console.warn('Não foi possível atualizar o cache local do CDI',e)}
+    cdiStatusMessage='CDI atualizado e confirmado no Supabase. Última taxa publicada: '+dateBR(payload.lastDate)+'. Consulta: '+new Date(payload.updatedAt).toLocaleString('pt-BR')+'.';
+    serverUpdated=true;
+   }catch(e){
+    serverError=e&&e.message?e.message:String(e);
+    console.warn('Consulta CDI pelo servidor indisponível; tentando fonte direta:',e);
    }
   }
-  if(!Object.keys(updatedRates).length)throw new Error('Nenhuma taxa CDI válida foi retornada.');
-  const dates=Object.keys(updatedRates).sort();
-  const payload={source:'Banco Central do Brasil — SGS série 12',rates:updatedRates,updatedAt:new Date().toISOString(),lastDate:dates[dates.length-1],requestedFrom:dates[0],requestedTo:today};
-  db.cdi=payload;
-  applyCdiPayload(payload);
-  try{localStorage.setItem(STORE,JSON.stringify(db));lastPersistedSnapshot=JSON.stringify(db)}catch(e){console.warn('Não foi possível salvar o CDI localmente',e)}
-  cdiStatusMessage='CDI atualizado pelo Banco Central (SGS 12). Última taxa publicada: '+dateBR(payload.lastDate)+'. Consulta realizada em '+new Date(payload.updatedAt).toLocaleString('pt-BR')+'. As novas observações foram somadas ao histórico já salvo.';
-  if(currentUser&&supabaseClient)await syncToCloud();
+  if(!serverUpdated){
+   const movements=investmentMovements();
+   const firstDate=movements.length?movements[0].date:'';
+   const toBR=d=>{const [y,m,day]=d.split('-');return day+'/'+m+'/'+y};
+   const addYears=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setFullYear(d.getFullYear()+n);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)};
+   const updatedRates={...cdiRates};
+   const ranges=[];
+   if(firstDate){let start=firstDate;while(start<=today){const end=addYears(start,9)>today?today:addYears(start,9);ranges.push([start,end]);const next=new Date(end+'T12:00:00');next.setDate(next.getDate()+1);start=next.toISOString().slice(0,10)}}else ranges.push(['','']);
+   for(const [startDate,endDate] of ranges){
+    const url=startDate
+     ?'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial='+encodeURIComponent(toBR(startDate))+'&dataFinal='+encodeURIComponent(toBR(endDate))
+     :'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados/ultimos/10?formato=json';
+    const response=await fetch(url,{cache:'no-store'});
+    if(!response.ok)throw new Error('Banco Central respondeu com HTTP '+response.status+'. O último CDI salvo será mantido.');
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw new Error('Formato inesperado recebido do Banco Central.');
+    for(const row of rows){
+     const [d,m,y]=String(row.data||'').split('/');
+     const iso=y+'-'+m+'-'+d;const value=Number(String(row.valor||'').replace(',','.'));
+     if(/^\d{4}-\d{2}-\d{2}$/.test(iso)&&iso<=today&&Number.isFinite(value)&&value>=0&&value<1)updatedRates[iso]=value;
+    }
+   }
+   if(!Object.keys(updatedRates).length)throw new Error('Nenhuma taxa CDI válida foi retornada.');
+   const dates=Object.keys(updatedRates).filter(d=>d<=today).sort();
+   const payload={series:12,unit:'% a.d.',periodicity:'diaria',source:'Banco Central do Brasil — SGS série 12',rates:updatedRates,updatedAt:new Date().toISOString(),lastDate:dates[dates.length-1],lastRate:updatedRates[dates[dates.length-1]],requestedFrom:dates[0],requestedTo:today};
+   db.cdi=payload;
+   applyCdiPayload(payload);
+   try{localStorage.setItem(STORE,JSON.stringify(db));lastPersistedSnapshot=JSON.stringify(db)}catch(e){console.warn('Não foi possível salvar o CDI localmente',e)}
+   cdiStatusMessage='CDI atualizado pela consulta direta ao Banco Central. Última taxa publicada: '+dateBR(payload.lastDate)+'. Consulta: '+new Date(payload.updatedAt).toLocaleString('pt-BR')+'.';
+   if(serverError)cdiStatusMessage+=' A consulta pelo servidor falhou; foi usada a alternativa direta.';
+   if(currentUser&&supabaseClient)await syncToCloud();
+  }
  }catch(e){
-  console.warn('Falha ao atualizar CDI diretamente no Banco Central',e);
-  cdiStatusMessage=(e&&e.message?e.message:'Falha ao consultar o Banco Central')+(Object.keys(cdiRates).length?' Cache anterior mantido.':' Nenhuma taxa disponível; não será inventado rendimento.');
+  console.warn('Falha ao atualizar CDI:',e);
+  cdiStatusMessage=(e&&e.message?e.message:'Falha ao consultar o Banco Central')+(serverError?' (Servidor: '+serverError+').':'')+(Object.keys(cdiRates).length?' Cache anterior mantido.':' Nenhuma taxa disponível; não será inventado rendimento.');
  }finally{
   cdiLoading=false;
   renderInvestments();
