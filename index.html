@@ -280,6 +280,58 @@ body.dark .income-progress-track{background:#34443b}
   z-index:20 !important;
   flex:none;
 }
+
+/* Cabeçalho minimalista + adaptação fina para iPhone */
+header{
+  background:linear-gradient(135deg,#087b45 0%,#096b40 58%,#075a37 100%);
+  padding:12px 16px 16px;
+  border-radius:0 0 22px 22px;
+  box-shadow:0 8px 24px #075b371c;
+}
+.headrow{min-height:42px;gap:10px}
+.headrow>div{flex:1;text-align:left!important;min-width:0;margin-left:2px}
+.iconbtn{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;padding:0;border-radius:13px;background:#ffffff16;font-size:20px;transition:background .2s,transform .2s}
+.iconbtn:active{background:#ffffff2b;transform:scale(.94)}
+.brand{font-size:16px;font-weight:760;letter-spacing:-.35px;line-height:1.2}
+.hello{font-size:10px;opacity:.82;margin-top:3px}
+.syncstate{font-size:9px;opacity:.8;margin-top:2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.monthrow{margin:13px 0 11px;gap:16px;font-size:13px}
+.monthrow button{width:32px;height:30px;border-radius:10px;background:#ffffff12;font-size:20px;line-height:1}
+.balance{font-size:clamp(23px,6vw,28px);letter-spacing:-.8px}
+.quickstats{gap:8px;margin-top:12px}
+.quick{border-radius:12px;padding:9px 11px;background:#ffffff12;border-color:#ffffff20}
+.quick b{font-size:15px}
+@media(max-width:600px){
+  html{width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%}
+  body{width:100%;min-width:320px;overflow-x:hidden;padding-top:env(safe-area-inset-top)}
+  .app{width:100%;max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding-bottom:calc(78px + env(safe-area-inset-bottom));box-shadow:none}
+  header{padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right));border-radius:0 0 20px 20px}
+  .content{width:100%;padding:14px clamp(12px,3.8vw,18px) calc(22px + env(safe-area-inset-bottom))}
+  nav{padding:7px max(5px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))}
+  .navinner{width:100%;max-width:none;gap:3px}
+  .navitem{font-size:clamp(9px,2.5vw,11px);padding:5px 2px;gap:3px}
+  .navitem .ico{font-size:20px;line-height:23px}
+  .fab{right:max(16px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));width:54px;height:54px}
+  .sheet{width:100%;max-height:calc(94dvh - env(safe-area-inset-top));padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+  .modal{padding:0;align-items:flex-end}
+  .field input,.field select,.quickform input,.quickform select,input,select,textarea{font-size:16px;min-height:44px}
+  .submit{min-height:48px}
+  .panel,.mini,.invest-stat{min-width:0}
+  .drawer{padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+  .formgrid{grid-template-columns:1fr;gap:10px}
+  .field.full{grid-column:auto}
+  .summarystrip{gap:8px}
+  .summarystrip .mini{padding:10px}
+  .quickstats{gap:7px}
+  .quick{padding:8px 9px}
+  .quick span{font-size:10px}
+  .quick b{font-size:14px}
+  .navitem .ico{font-size:18px}
+}
+@supports(height:100dvh){.app{min-height:100dvh}}
+
 </style></head>
 <body>
 <div class="authback" id="authBack" style="display:none">
@@ -495,7 +547,7 @@ function sum(list,kind,status){return list.filter(x=>(!kind||x.type===kind)&&(!s
 function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
-function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi();window.scrollTo(0,0)}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
 function txHTML(t){let sym=t.type==='Receita'?'↗':(t.category==='Alimentação'?'●':'↘');let status=t.status==='Pago'?(t.type==='Receita'?'Recebido':'Pago'):(t.due&&t.due<localDate()?'Vencido':(t.type==='Receita'?'A receber':'A pagar'));let cls=t.status==='Pago'?'':(status==='Vencido'?'late':'pending');return `<div class="tx" onclick="editEntry('${t.id}')"><div class="symbol ${t.type==='Receita'?'in':'out'}">${sym}</div><div class="txmain"><div class="txname">${esc(t.desc)}</div><div class="txmeta">${esc(t.category)} • ${dateBR(t.date)}${t.type==='Despesa'&&t.classification==='Desnecessário'?' • Supérfluo':''}${t.card?' • '+esc(t.card):''}</div>${t.type==='Despesa'&&t.reason?`<div class="txmeta">Motivo: ${esc(t.reason)}</div>`:''}</div></div><div class="txright"><div class="txvalue ${t.type==='Receita'?'green':'red'}">${t.type==='Receita'?'+':'−'} ${fmt(t.value)}</div><div class="status ${cls}">${status}</div></div></div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -546,26 +598,66 @@ function renderInvestments(){const r=cdiCalc();renderCdiProjection(r);$('investG
 }
 async function refreshCdi(force=false){
  if(cdiLoading)return;
+ const today=localDate();
+ const lastCheck=cdiLastSync?new Date(cdiLastSync):null;
+ if(!force&&lastCheck&&!Number.isNaN(lastCheck.getTime())&&lastCheck.toISOString().slice(0,10)===today)return;
  cdiLoading=true;
- cdiStatusMessage='Verificando a última atualização oficial do CDI na nuvem...';
- $('cdiStatus').textContent=cdiStatusMessage;
+ cdiStatusMessage='Consultando a série diária oficial do CDI no Banco Central...';
+ const statusEl=$('cdiStatus');if(statusEl)statusEl.textContent=cdiStatusMessage;
  try{
-  if(!currentUser||!supabaseClient)throw new Error('Entre na sua conta para consultar o CDI sincronizado.');
-  const {data:row,error}=await supabaseClient.from('user_finance_data').select('data').eq('user_id',currentUser.id).maybeSingle();
-  if(error)throw error;
-  const payload=row?.data?.cdi;
-  if(!applyCdiPayload(payload))throw new Error('Ainda não há histórico CDI publicado na nuvem. Aguardando a primeira execução automática.');
+  // Busca todo o histórico desde o primeiro aporte, em blocos inferiores a 10 anos
+  // (limite aplicado pelo SGS para séries diárias), para não calcular rendimento parcial
+  // quando o usuário ficou vários dias sem abrir o projeto.
+  const movements=investmentMovements();
+  const firstDate=movements.length?movements[0].date:'';
+  const toBR=d=>{const [y,m,day]=d.split('-');return `${day}/${m}/${y}`};
+  const addYears=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setFullYear(d.getFullYear()+n);d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)};
+  const updatedRates={...cdiRates};
+  const ranges=[];
+  if(firstDate){let start=firstDate;while(start<=today){const end=addYears(start,9)>today?today:addYears(start,9);ranges.push([start,end]);const next=new Date(end+'T12:00:00');next.setDate(next.getDate()+1);start=next.toISOString().slice(0,10)}}
+  else ranges.push(['','']);
+  for(const [start,end] of ranges){
+   const url=start
+    ?'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json&dataInicial='+encodeURIComponent(toBR(start))+'&dataFinal='+encodeURIComponent(toBR(end))
+    :'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados/ultimos/10?formato=json';
+   const response=await fetch(url,{cache:'no-store'});
+   if(!response.ok)throw new Error('Banco Central respondeu com HTTP '+response.status+'. O último CDI salvo será mantido.');
+   const rows=await response.json();
+   if(!Array.isArray(rows))throw new Error('Formato inesperado recebido do Banco Central.');
+   for(const row of rows){
+    const [d,m,y]=String(row.data||'').split('/');
+    const iso=`${y}-${m}-${d}`;const value=Number(String(row.valor||'').replace(',','.'));
+    if(/^\d{4}-\d{2}-\d{2}$/.test(iso)&&Number.isFinite(value)&&value>=0)updatedRates[iso]=value;
+   }
+  }
+  if(!Object.keys(updatedRates).length)throw new Error('Nenhuma taxa CDI válida foi retornada.');
+  const dates=Object.keys(updatedRates).sort();
+  const payload={source:'Banco Central do Brasil — SGS série 12',rates:updatedRates,updatedAt:new Date().toISOString(),lastDate:dates[dates.length-1],requestedFrom:dates[0],requestedTo:today};
   db.cdi=payload;
-  try{localStorage.setItem(STORE,JSON.stringify(db))}catch(e){console.warn('Não foi possível salvar o CDI no armazenamento local',e)}
-  cdiStatusMessage='CDI oficial recebido da nuvem. Última atualização: '+(payload.updatedAt?new Date(payload.updatedAt).toLocaleString('pt-BR'):'não informada')+'. Último dia publicado: '+(payload.lastDate||'não informado')+'.';
+  applyCdiPayload(payload);
+  try{localStorage.setItem(STORE,JSON.stringify(db));lastPersistedSnapshot=JSON.stringify(db)}catch(e){console.warn('Não foi possível salvar o CDI localmente',e)}
+  cdiStatusMessage='CDI atualizado pelo Banco Central (SGS 12). Última taxa publicada: '+dateBR(payload.lastDate)+'. Consulta realizada em '+new Date(payload.updatedAt).toLocaleString('pt-BR')+'. As novas observações foram somadas ao histórico já salvo.';
+  if(currentUser&&supabaseClient)await syncToCloud();
  }catch(e){
-  console.warn('CDI na nuvem indisponível; mantendo cache válido',e);
-  cdiStatusMessage=(e&&e.message?e.message:'Falha ao consultar a nuvem')+(Object.keys(cdiRates).length?' Cache local mantido.':' Sem taxas disponíveis; rendimento não será estimado.');
+  console.warn('Falha ao atualizar CDI diretamente no Banco Central',e);
+  cdiStatusMessage=(e&&e.message?e.message:'Falha ao consultar o Banco Central')+(Object.keys(cdiRates).length?' Cache anterior mantido.':' Nenhuma taxa disponível; não será inventado rendimento.');
  }finally{
   cdiLoading=false;
   renderInvestments();
  }
 }
+let cdiAutoRefreshTimer=null;
+function startCdiAutoRefresh(){
+ if(cdiAutoRefreshTimer)return;
+ // Consulta sempre que o projeto é aberto, mesmo que já tenha consultado hoje.
+ // Também consulta ao retornar para a aba/janela depois de ficar em segundo plano.
+ setTimeout(()=>refreshCdi(true),900);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshCdi(true)});
+ window.addEventListener('pageshow',()=>refreshCdi(true));
+ cdiAutoRefreshTimer=setInterval(()=>refreshCdi(true),6*60*60*1000);
+}
+startCdiAutoRefresh();
+
 function openInvestment(item=null,type='Aporte'){$('investmentForm').reset();$('investmentId').value=item?.id||'';$('investmentType').value=item?.type||type;$('investmentValue').value=item?.value??'';$('investmentDesc').value=item?.desc|| (type==='Resgate'?'Resgate':'Aporte');$('investmentDate').value=item?.date||localDate();$('investmentTitle').textContent=item?'Editar movimentação':(type==='Resgate'?'Novo resgate':'Novo aporte');$('deleteInvestmentBtn').style.display=item?'block':'none';$('investmentModal').classList.add('open')}
 function closeInvestment(){$('investmentModal').classList.remove('open')}
 function editInvestment(id){const item=db.investments.find(x=>x.id===id);if(item)openInvestment(item)}
