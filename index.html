@@ -333,7 +333,7 @@ header{
 }
 @supports(height:100dvh){.app{min-height:100dvh}}
 
-</style></head>
+\n.balance-details-btn{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:20px;padding:8px 11px;font-size:11px;font-weight:800;white-space:nowrap}.balance-details-btn:active{background:#ffffff30}\n</style></head>
 <body>
 <div class="authback" id="authBack" style="display:none">
  <div class="authbox">
@@ -351,7 +351,7 @@ header{
 <header>
  <div class="headrow"><button class="iconbtn" aria-label="Abrir menu" onclick="toggleDrawer()">☰</button><div style="text-align:center;flex:1"><div class="brand">Meu Financeiro</div><div class="hello">Organize sua vida financeira</div><div class="syncstate" id="syncState">Dados salvos neste aparelho</div></div></div>
  <div class="monthrow"><button onclick="shiftMonth(-1)">‹</button><span id="monthName">Mês</span><button onclick="shiftMonth(1)">›</button></div>
- <div class="balance-line"><div><div class="balance-label">Saldo do mês</div><div class="balance" id="totalBalance">R$ 0,00</div></div></div>
+ <div class="balance-line"><div><div class="balance-label">Saldo do mês</div><div class="balance" id="totalBalance">R$ 0,00</div></div><button type="button" class="balance-details-btn" onclick="openBalanceDetails()">Ver detalhes ›</button></div>
  <div class="quickstats"><div class="quick"><span>↗ Receitas</span><b id="headIncome">R$ 0,00</b></div><div class="quick"><span>↘ Despesas</span><b id="headExpense">R$ 0,00</b></div></div>
 </header>
 <main class="content">
@@ -446,7 +446,7 @@ header{
 <div id="quickReasonWrap"><label class="muted">Motivo do gasto (opcional)</label><input id="quickReason" maxlength="140" placeholder="Ex.: almoço durante o trabalho, manutenção do carro"></div>
 <div class="formgrid"><div class="field"><label>Categoria</label><select id="quickCategory" required></select></div><div class="field"><label>Classificação</label><select id="quickClass"><option>Essencial</option><option>Desnecessário</option></select></div><div class="field"><label>Data</label><input id="quickDate" type="date" required></div><div class="field"><label>Status</label><select id="quickStatus"><option>Pago</option><option>Pendente</option></select></div></div>
 <button class="submit">Salvar lançamento</button><button type="button" class="muted" style="border:0;background:none;padding:8px" onclick="$('quickModal').classList.remove('open');openEntry()">Mais opções</button></form></div></div>
-<div class="modal" id="entryModal"><div class="sheet"><div class="sheethead"><h3 id="entryTitle">Novo lançamento</h3><button class="close" onclick="closeModal()">×</button></div>
+<div class="modal" id="balanceDetailsModal" onclick="if(event.target===this)closeBalanceDetails()"><div class="sheet"><div class="sheethead"><h3>Detalhes do mês</h3><button class="close" onclick="closeBalanceDetails()">×</button></div><div class="muted" id="balanceDetailsMonth" style="margin:-8px 0 12px"></div><div class="panel" style="margin-bottom:10px"><div class="cardline"><span>Receitas recebidas</span><b class="green" id="detailIncomePaid">R$ 0,00</b></div><div class="cardline"><span>Receitas pendentes</span><b id="detailIncomePending">R$ 0,00</b></div><div class="cardline"><span>Despesas pagas</span><b class="red" id="detailExpensePaid">R$ 0,00</b></div><div class="cardline"><span>Despesas pendentes</span><b id="detailExpensePending">R$ 0,00</b></div></div><div class="panel"><div class="cardline"><span>Total de receitas</span><b class="green" id="detailIncomeTotal">R$ 0,00</b></div><div class="cardline"><span>Total de despesas</span><b class="red" id="detailExpenseTotal">R$ 0,00</b></div><div class="cardline"><strong>Saldo realizado</strong><strong id="detailBalance">R$ 0,00</strong></div><div class="muted" style="margin-top:6px">O saldo realizado considera somente receitas recebidas e despesas pagas. Valores pendentes aparecem separados.</div></div></div></div>\n<div class="modal" id="entryModal"><div class="sheet"><div class="sheethead"><h3 id="entryTitle">Novo lançamento</h3><button class="close" onclick="closeModal()">×</button></div>
 <form id="entryForm" class="formgrid">
 <input type="hidden" id="entryId">
 <div class="field"><label>Tipo</label><select id="entryType"><option>Despesa</option><option>Receita</option></select></div>
@@ -581,7 +581,7 @@ function renderSpendingChart(items){
  detail.innerHTML=`<div class="spend-detail-title">${esc(selectedSpendCategory)} • ${fmt(v.total)}</div><div class="spend-hint">Pago: ${fmt(v.paid)} · Pendente: ${fmt(v.pending)} · ${chosen.length} lançamento(s). Toque em um item para editar.</div>${chosen.map(txHTML).join('')}`;
 }
 function sum(list,kind,status){return list.filter(x=>(!kind||x.type===kind)&&(!status||x.status===status)).reduce((a,x)=>a+(+x.value||0),0)}
-function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
+function openBalanceDetails(){const arr=monthItems(),incomePaid=sum(arr,"Receita","Pago"),incomePending=sum(arr,"Receita","Pendente"),expensePaid=sum(arr,"Despesa","Pago"),expensePending=sum(arr,"Despesa","Pendente"),incomeTotal=incomePaid+incomePending,expenseTotal=expensePaid+expensePending,balance=incomePaid-expensePaid;$("balanceDetailsMonth").textContent=new Date(month+"-01T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});$("detailIncomePaid").textContent=fmt(incomePaid);$("detailIncomePending").textContent=fmt(incomePending);$("detailExpensePaid").textContent=fmt(expensePaid);$("detailExpensePending").textContent=fmt(expensePending);$("detailIncomeTotal").textContent=fmt(incomeTotal);$("detailExpenseTotal").textContent=fmt(expenseTotal);$("detailBalance").textContent=fmt(balance);$("detailBalance").className=balance>=0?"green":"red";$("balanceDetailsModal").classList.add("open")}\nfunction closeBalanceDetails(){$("balanceDetailsModal").classList.remove("open")}\nfunction shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
 function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
