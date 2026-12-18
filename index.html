@@ -772,6 +772,14 @@ initAuth();
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+   let refreshing=false;
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;window.location.reload();});
+   const askToApply=worker=>{
+    if(!worker||worker.state!=='installed'||!navigator.serviceWorker.controller)return;
+    if(confirm('Uma nova versão do Meu Financeiro está pronta. Atualizar agora?'))worker.postMessage({type:'SKIP_WAITING'});
+   };
+   if(reg.waiting)askToApply(reg.waiting);
+   reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>askToApply(worker));});
    reg.update().catch(()=>{});
    setInterval(()=>reg.update().catch(()=>{}),5*60*1000);
    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});
