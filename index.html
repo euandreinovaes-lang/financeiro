@@ -390,6 +390,37 @@ body.dark .field select,body.dark .quickform select,body.dark select{background-
  #quickModal .quickform{gap:9px}
 }
 @media(max-width:340px){#quickModal .formgrid,#entryModal .formgrid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Formulários de lançamento: redesenho limpo, sem ornamentos ou setas */
+#quickModal,#entryModal{align-items:center;padding:14px}
+#quickModal .entry-sheet,#entryModal .entry-sheet{width:min(480px,100%);max-height:min(88dvh,760px);overflow-y:auto;padding:22px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #10251a22;animation:none!important}
+#quickModal .sheethead,#entryModal .sheethead{display:flex;align-items:flex-start;margin:0 0 18px;padding:0}
+#quickModal .sheethead h3,#entryModal .sheethead h3{margin:0;font-size:18px;font-weight:750;color:var(--ink)}
+.entry-subtitle{margin:4px 0 0;color:var(--muted);font-size:12px}
+#quickModal .close,#entryModal .close{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);font-size:20px;line-height:1;box-shadow:none}
+#quickModal .quickform,#entryModal .entry-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#quickModal .quickform>.field,#quickModal .quickform>.quicktype,#quickModal .quickform>.formgrid,#quickModal .quickform>.submit,#quickModal .quickform>.entry-more,#entryModal .entry-form>.field,#entryModal .entry-form>.entry-actions{grid-column:1/-1;min-width:0;animation:none!important;filter:none!important;transform:none!important}
+#quickModal .quickform>.formgrid,#entryModal .entry-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+#quickModal .quickform>.formgrid{display:grid;gap:12px}
+#quickModal .field,#entryModal .field{min-width:0;margin:0;animation:none!important}
+#quickModal .field label,#entryModal .field label{display:block;margin:0 0 6px 1px;color:var(--muted);font-size:12px;font-weight:650}
+#quickModal .optional,#entryModal .optional{font-weight:450;color:var(--muted)}
+#quickModal .field input,#quickModal .field select,#entryModal .field input,#entryModal .field select{display:block;width:100%;min-width:0;height:44px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;font-weight:400;line-height:1.2;box-shadow:none;outline:none;appearance:auto;transform:none}
+#quickModal .field input:focus,#quickModal .field select:focus,#entryModal .field input:focus,#entryModal .field select:focus{border-color:var(--green);box-shadow:0 0 0 2px #11965a18!important}
+#quickModal .quicktype{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;margin:0}
+#quickModal .quicktype button{height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--muted);font-size:14px;font-weight:650;box-shadow:none!important;transform:none!important;animation:none!important}
+#quickModal .quicktype button.active{background:var(--mint);border-color:var(--green);color:var(--green)}
+#quickModal .quicktype button::before,#quickModal .quicktype button::after,#entryModal button::before,#entryModal button::after{display:none!important;content:none!important}
+#quickModal .submit,#entryModal .submit{position:static;width:100%;height:46px;min-height:46px;margin:2px 0 0;padding:0 14px;border:0;border-radius:9px;background:var(--green);color:#fff;font-size:14px;font-weight:750;box-shadow:none!important;animation:none!important;transform:none!important}
+#quickModal .entry-more{height:38px;border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:600}
+#entryModal .entry-actions{display:grid;gap:9px}
+#entryModal .danger{min-height:42px;margin:0!important;border-radius:9px}
+#quickModal .sheet::before,#quickModal .sheet::after,#entryModal .sheet::before,#entryModal .sheet::after{display:none!important;content:none!important}
+body.dark #quickModal .entry-sheet,body.dark #entryModal .entry-sheet{background:#1b2520;color:var(--ink);border-color:var(--line)}
+body.dark #quickModal .field input,body.dark #quickModal .field select,body.dark #entryModal .field input,body.dark #entryModal .field select{background:#111a15;color:var(--ink);border-color:var(--line)}
+@media(max-width:380px){#quickModal,#entryModal{padding:8px}#quickModal .entry-sheet,#entryModal .entry-sheet{padding:17px;border-radius:14px;max-height:90dvh}#quickModal .quickform,#entryModal .entry-form{gap:11px}#quickModal .quickform>.formgrid{gap:10px}}
+@media(prefers-reduced-motion:reduce){#quickModal *,#entryModal *{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <div class="authback" id="authBack" style="display:none">
@@ -504,29 +535,36 @@ body.dark .field select,body.dark .quickform select,body.dark select{background-
 <div id="accountEmailMessage" class="authmessage" role="status" style="margin:8px 0 14px"></div><div style="border-top:1px solid var(--line);margin:12px 0"></div>
 <form id="accountPasswordForm"><div class="field"><label for="accountNewPassword">Nova senha</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Pelo menos 8 caracteres"></div><div class="field" style="margin-top:9px"><label for="accountConfirmPassword">Confirmar nova senha</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Digite novamente"></div><button class="submit" id="accountPasswordSubmit" type="submit">Atualizar senha</button></form>
 <div id="accountPasswordMessage" class="authmessage" role="status" style="margin:8px 0 0"></div><p class="muted" style="font-size:10px;margin:14px 0 0">Nunca compartilhe sua senha. A alteração é enviada diretamente ao Supabase pela sessão autenticada.</p></div></div>
-<div class="modal" id="quickModal"><div class="sheet"><div class="sheethead"><h3>Lançamento rápido</h3><button class="close" onclick="$('quickModal').classList.remove('open')">×</button></div>
-<form id="quickForm" class="quickform"><div class="quicktype"><button type="button" class="active" id="quickExpense" onclick="quickSetType('Despesa')">− Despesa</button><button type="button" id="quickIncome" onclick="quickSetType('Receita')">＋ Receita</button></div>
-<div><label class="muted">Quanto foi?</label><input id="quickValue" type="number" min="0.01" step="0.01" required placeholder="R$ 0,00" inputmode="decimal"></div>
-<div><label class="muted">O que você pagou/recebeu?</label><input id="quickDesc" required maxlength="80" placeholder="Ex.: café, mercado, salário"></div>
-<div id="quickReasonWrap"><label class="muted">Motivo do gasto (opcional)</label><input id="quickReason" maxlength="140" placeholder="Ex.: almoço durante o trabalho, manutenção do carro"></div>
-<div class="formgrid"><div class="field"><label>Categoria</label><select id="quickCategory" required></select></div><div class="field"><label>Classificação</label><select id="quickClass"><option>Essencial</option><option>Desnecessário</option></select></div><div class="field"><label>Data</label><input id="quickDate" type="date" required></div><div class="field"><label>Status</label><select id="quickStatus"><option>Pago</option><option>Pendente</option></select></div></div>
-<button class="submit">Salvar lançamento</button><button type="button" class="muted" style="border:0;background:none;padding:8px" onclick="$('quickModal').classList.remove('open');openEntry()">Mais opções</button></form></div></div>
-<div class="modal" id="entryModal"><div class="sheet"><div class="sheethead"><h3 id="entryTitle">Novo lançamento</h3><button class="close" onclick="closeModal()">×</button></div>
-<form id="entryForm" class="formgrid">
-<input type="hidden" id="entryId">
-<div class="field"><label>Tipo</label><select id="entryType"><option>Despesa</option><option>Receita</option></select></div>
-<div class="field"><label>Valor (R$)</label><input id="entryValue" type="number" min=".01" step=".01" required placeholder="0,00"></div>
-<div class="field full"><label>Descrição</label><input id="entryDesc" required placeholder="Ex.: mercado, salário..."></div>
-<div class="field"><label>Categoria</label><select id="entryCategory" required></select></div>
-<div class="field"><label>Classificação do gasto</label><select id="entryClass"><option value="Essencial">Essencial</option><option value="Desnecessário">Desnecessário</option></select></div>
-<div class="field"><label>Data</label><input id="entryDate" type="date" required></div>
-<div class="field"><label>Forma de pagamento</label><select id="entryPayment"><option>Pix</option><option>Débito</option><option>Crédito</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option></select></div>
-<div class="field"><label>Status</label><select id="entryStatus"><option>Pago</option><option>Pendente</option></select></div>
-<div class="field"><label>Vencimento</label><input id="entryDue" type="date"></div>
-<div class="field"><label>Cartão (se crédito)</label><select id="entryCard"><option value="">Não se aplica</option></select></div>
-<div class="field full" id="entryReasonWrap"><label>Motivo do gasto (opcional)</label><input id="entryReason" maxlength="180" placeholder="Ex.: compra para casa, presente, manutenção do carro"></div>
-<div class="field full"><label>Observação</label><input id="entryNote" placeholder="Opcional"></div>
-<div class="field full"><button class="submit">Salvar lançamento</button><button type="button" id="deleteEntryBtn" class="danger" style="display:none;width:100%;margin-top:8px" onclick="deleteCurrentEntry()">Excluir lançamento</button></div></form></div></div>
+<div class="modal" id="quickModal"><div class="sheet entry-sheet">
+ <div class="sheethead"><div><h3>Novo lançamento</h3><p class="entry-subtitle">Preencha os dados abaixo.</p></div><button class="close" type="button" aria-label="Fechar" onclick="$('quickModal').classList.remove('open')">×</button></div>
+ <form id="quickForm" class="quickform entry-form">
+  <div class="quicktype" role="group" aria-label="Tipo de lançamento"><button type="button" class="active" id="quickExpense" onclick="quickSetType('Despesa')">Despesa</button><button type="button" id="quickIncome" onclick="quickSetType('Receita')">Receita</button></div>
+  <div class="field"><label for="quickValue">Valor</label><input id="quickValue" type="number" min="0.01" step="0.01" required placeholder="0,00" inputmode="decimal"></div>
+  <div class="field"><label for="quickDesc">Descrição</label><input id="quickDesc" required maxlength="80" placeholder="Ex.: mercado, salário"></div>
+  <div class="field" id="quickReasonWrap"><label for="quickReason">Motivo do gasto <span class="optional">(opcional)</span></label><input id="quickReason" maxlength="140" placeholder="Adicione um detalhe, se necessário"></div>
+  <div class="formgrid"><div class="field"><label for="quickCategory">Categoria</label><select id="quickCategory" required></select></div><div class="field"><label for="quickClass">Classificação</label><select id="quickClass"><option>Essencial</option><option>Desnecessário</option></select></div><div class="field"><label for="quickDate">Data</label><input id="quickDate" type="date" required></div><div class="field"><label for="quickStatus">Status</label><select id="quickStatus"><option>Pago</option><option>Pendente</option></select></div></div>
+  <button class="submit" type="submit">Salvar lançamento</button><button type="button" class="entry-more" onclick="$('quickModal').classList.remove('open');openEntry()">Mais opções de lançamento</button>
+ </form>
+</div></div>
+<div class="modal" id="entryModal"><div class="sheet entry-sheet">
+ <div class="sheethead"><div><h3 id="entryTitle">Novo lançamento</h3><p class="entry-subtitle">Dados completos do lançamento.</p></div><button class="close" type="button" aria-label="Fechar" onclick="closeModal()">×</button></div>
+ <form id="entryForm" class="formgrid entry-form">
+  <input type="hidden" id="entryId">
+  <div class="field"><label for="entryType">Tipo</label><select id="entryType"><option>Despesa</option><option>Receita</option></select></div>
+  <div class="field"><label for="entryValue">Valor (R$)</label><input id="entryValue" type="number" min=".01" step=".01" required placeholder="0,00" inputmode="decimal"></div>
+  <div class="field full"><label for="entryDesc">Descrição</label><input id="entryDesc" required placeholder="Ex.: mercado, salário"></div>
+  <div class="field"><label for="entryCategory">Categoria</label><select id="entryCategory" required></select></div>
+  <div class="field"><label for="entryClass">Classificação</label><select id="entryClass"><option value="Essencial">Essencial</option><option value="Desnecessário">Desnecessário</option></select></div>
+  <div class="field"><label for="entryDate">Data</label><input id="entryDate" type="date" required></div>
+  <div class="field"><label for="entryPayment">Forma de pagamento</label><select id="entryPayment"><option>Pix</option><option>Débito</option><option>Crédito</option><option>Dinheiro</option><option>Transferência</option><option>Boleto</option></select></div>
+  <div class="field"><label for="entryStatus">Status</label><select id="entryStatus"><option>Pago</option><option>Pendente</option></select></div>
+  <div class="field"><label for="entryDue">Vencimento</label><input id="entryDue" type="date"></div>
+  <div class="field"><label for="entryCard">Cartão</label><select id="entryCard"><option value="">Não se aplica</option></select></div>
+  <div class="field full" id="entryReasonWrap"><label for="entryReason">Motivo do gasto <span class="optional">(opcional)</span></label><input id="entryReason" maxlength="180" placeholder="Detalhe adicional, se necessário"></div>
+  <div class="field full"><label for="entryNote">Observação <span class="optional">(opcional)</span></label><input id="entryNote" placeholder="Adicione uma observação"></div>
+  <div class="field full entry-actions"><button class="submit" type="submit">Salvar lançamento</button><button type="button" id="deleteEntryBtn" class="danger" style="display:none;width:100%" onclick="deleteCurrentEntry()">Excluir lançamento</button></div>
+ </form>
+</div></div>
 <div class="modal" id="cardModal"><div class="sheet"><div class="sheethead"><h3>Novo cartão</h3><button class="close" onclick="$('cardModal').classList.remove('open')">×</button></div><form id="cardForm" class="formgrid"><div class="field full"><label>Nome do cartão</label><input id="cardName" required placeholder="Ex.: Cartão principal"></div><div class="field"><label>Banco</label><input id="cardBank" placeholder="Banco"></div><div class="field"><label>Limite (R$)</label><input id="cardLimit" type="number" min="0" step=".01"></div><div class="field"><label>Fechamento</label><input id="cardClose" type="number" min="1" max="31"></div><div class="field"><label>Vencimento</label><input id="cardDue" type="number" min="1" max="31"></div><div class="field full"><button class="submit">Salvar cartão</button></div></form></div></div>
 <div class="modal" id="investmentModal"><div class="sheet"><div class="sheethead"><h3 id="investmentTitle">Novo aporte</h3><button class="close" onclick="closeInvestment()">×</button></div><form id="investmentForm" class="formgrid"><input type="hidden" id="investmentId"><div class="field"><label>Movimentação</label><select id="investmentType"><option value="Aporte">Aporte</option><option value="Resgate">Resgate</option></select></div><div class="field"><label>Valor (R$)</label><input id="investmentValue" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="0,00"></div><div class="field full"><label>Descrição</label><input id="investmentDesc" maxlength="100" placeholder="Ex.: Reserva CDI" required></div><div class="field full"><label>Data da movimentação</label><input id="investmentDate" type="date" required></div><div class="field full"><button class="submit">Salvar movimentação</button></div><div class="field full"><button type="button" class="danger" id="deleteInvestmentBtn" onclick="deleteInvestment()" style="display:none;width:100%">Excluir movimentação</button></div></form></div></div>
 
@@ -880,7 +918,7 @@ let unnecessary=ex.filter(x=>x.classification==='Desnecessário');$('unnecessary
 let q=$('expenseSearch').value.toLowerCase();$('expenseList').innerHTML=listHTML(ex.filter(x=>(filters.expense==='Todos'||(filters.expense==='Desnecessário'?x.classification==='Desnecessário':x.status===filters.expense))&&(!q||(x.desc+' '+x.category).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)));
 q=$('incomeSearch').value.toLowerCase();$('incomeList').innerHTML=listHTML(incomes.filter(x=>(filters.income==='Todos'||x.status===filters.income)&&(!q||(x.desc+' '+x.category).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)));
 q=$('statementSearch').value.toLowerCase();let all=arr.filter(x=>(filters.statement==='Todos'||x.type===filters.statement)&&(!q||(x.desc+' '+x.category).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));$('statementCount').textContent=all.length+' itens';$('statementList').innerHTML=listHTML(all);renderCards();renderInvestments()}
-function openEntry(item,classification){$('entryForm').reset();$('entryId').value=item?.id||'';$('entryTitle').textContent=item?'Editar lançamento':'Novo lançamento';$('entryType').value=item?.type||'Despesa';$('entryValue').value=item?.value??'';$('entryDesc').value=item?.desc||'';fillCategorySelect('entryCategory',item?.category||'');$('entryClass').value=item?.classification||classification||'Essencial';$('entryDate').value=item?.date||localDate();$('entryPayment').value=item?.payment||'Pix';$('entryStatus').value=item?.status||'Pago';$('entryDue').value=item?.due||'';$('entryNote').value=item?.note||'';$('entryReason').value=item?.reason||'';$('entryReasonWrap').style.display=$('entryType').value==='Despesa'?'':'none';$('entryCard').innerHTML='<option value="">Não se aplica</option>'+db.cards.map(c=>`<option ${item?.card===c.name?'selected':''}>${esc(c.name)}</option>`).join('');$('deleteEntryBtn').style.display=item?'block':'none';$('entryModal').classList.add('open')}
+function openEntry(item,classification){$('entryForm').reset();$('entryId').value=item?.id||'';$('entryTitle').textContent=item?'Editar lançamento':'Novo lançamento';$('entryForm').querySelector('.submit').textContent=item?'Salvar alterações':'Salvar lançamento';$('entryType').value=item?.type||'Despesa';$('entryValue').value=item?.value??'';$('entryDesc').value=item?.desc||'';fillCategorySelect('entryCategory',item?.category||'');$('entryClass').value=item?.classification||classification||'Essencial';$('entryDate').value=item?.date||localDate();$('entryPayment').value=item?.payment||'Pix';$('entryStatus').value=item?.status||'Pago';$('entryDue').value=item?.due||'';$('entryNote').value=item?.note||'';$('entryReason').value=item?.reason||'';$('entryReasonWrap').style.display=$('entryType').value==='Despesa'?'':'none';$('entryCard').innerHTML='<option value="">Não se aplica</option>'+db.cards.map(c=>`<option ${item?.card===c.name?'selected':''}>${esc(c.name)}</option>`).join('');$('deleteEntryBtn').style.display=item?'block':'none';$('entryModal').classList.add('open')}
 $('entryType').addEventListener('change',()=>{$('entryReasonWrap').style.display=$('entryType').value==='Despesa'?'':'none'});
 function closeModal(){$('entryModal').classList.remove('open')}
 $('entryForm').onsubmit=e=>{e.preventDefault();const id=$('entryId').value,value=Number($('entryValue').value),desc=$('entryDesc').value.trim(),date=$('entryDate').value;if(!desc||!Number.isFinite(value)||value<=0||!date||!$('entryCategory').value){alert('Confira a descrição, o valor, a categoria e a data do lançamento.');return}const category=$('entryCategory').value;const obj={id:id||makeId('tx'),_updatedAt:new Date().toISOString(),type:$('entryType').value,value,desc,category,classification:$('entryType').value==='Despesa'?$('entryClass').value:'Essencial',date,payment:$('entryPayment').value,status:$('entryStatus').value,due:$('entryDue').value,note:$('entryNote').value.trim(),reason:$('entryType').value==='Despesa'?$('entryReason').value.trim():'',card:$('entryCard').value};if(id){const idx=db.items.findIndex(x=>String(x.id)===String(id));if(idx<0){alert('Este lançamento não foi encontrado. Atualize a tela antes de editar.');return}db.items[idx]=obj}else db.items.unshift(obj);if(persist()){closeModal();transactionSavedFeedback(obj.type,desc,value)}};
