@@ -437,9 +437,17 @@ header{
  <button onclick="exportBackup();toggleDrawer()">⇩ &nbsp; Exportar backup</button>
  <button onclick="document.getElementById('importFile').click();toggleDrawer()">⇧ &nbsp; Restaurar backup</button>
  <button id="connectAccountBtn" onclick="openAuthPanel();toggleDrawer()" style="margin-top:8px">↗ &nbsp; Conectar conta para sincronizar</button>
+ <button id="accountSettingsBtn" onclick="openAccountSettings();toggleDrawer()" style="display:none;margin-top:8px">⚙ &nbsp; Alterar e-mail e senha</button>
  <button onclick="signOutUser()" style="color:#c44;margin-top:8px">⇥ &nbsp; Sair da conta</button><button onclick="toggleDrawer()" style="color:#c44;margin-top:8px">Fechar menu ×</button>
 </div></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden onchange="importBackup(event)">
+<div class="modal" id="accountSettingsModal"><div class="sheet"><div class="sheethead"><h3>Segurança da conta</h3><button type="button" class="close" onclick="closeAccountSettings()">×</button></div>
+<p class="muted" style="font-size:12px;margin:0 0 12px">Altere as credenciais da sua conta principal. Seus lançamentos e investimentos permanecem vinculados ao mesmo usuário.</p>
+<div class="field"><label for="accountCurrentEmail">E-mail atual</label><input id="accountCurrentEmail" type="email" readonly></div>
+<form id="accountEmailForm" style="margin-top:12px"><div class="field"><label for="accountNewEmail">Novo e-mail</label><input id="accountNewEmail" type="email" autocomplete="email" required value="uandreinovaes123@gmail.com"></div><button class="submit" id="accountEmailSubmit" type="submit">Atualizar e-mail</button></form>
+<div id="accountEmailMessage" class="authmessage" role="status" style="margin:8px 0 14px"></div><div style="border-top:1px solid var(--line);margin:12px 0"></div>
+<form id="accountPasswordForm"><div class="field"><label for="accountNewPassword">Nova senha</label><input id="accountNewPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Pelo menos 8 caracteres"></div><div class="field" style="margin-top:9px"><label for="accountConfirmPassword">Confirmar nova senha</label><input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Digite novamente"></div><button class="submit" id="accountPasswordSubmit" type="submit">Atualizar senha</button></form>
+<div id="accountPasswordMessage" class="authmessage" role="status" style="margin:8px 0 0"></div><p class="muted" style="font-size:10px;margin:14px 0 0">Nunca compartilhe sua senha. A alteração é enviada diretamente ao Supabase pela sessão autenticada.</p></div></div>
 <div class="modal" id="quickModal"><div class="sheet"><div class="sheethead"><h3>Lançamento rápido</h3><button class="close" onclick="$('quickModal').classList.remove('open')">×</button></div>
 <form id="quickForm" class="quickform"><div class="quicktype"><button type="button" class="active" id="quickExpense" onclick="quickSetType('Despesa')">− Despesa</button><button type="button" id="quickIncome" onclick="quickSetType('Receita')">＋ Receita</button></div>
 <div><label class="muted">Quanto foi?</label><input id="quickValue" type="number" min="0.01" step="0.01" required placeholder="R$ 0,00" inputmode="decimal"></div>
@@ -530,9 +538,35 @@ function subscribeRealtime(userId){
 
 async function loadCloudData(user){if(!user?.id||!supabaseClient)return;if(cloudLoadPromise&&lastLoadedUserId===user.id)return cloudLoadPromise;lastLoadedUserId=user.id;cloudLoadPromise=(async()=>{try{const {data:access,error:accessError}=await supabaseClient.rpc('can_access_app');if(accessError)throw accessError;if(access!==true){lastLoadedUserId=null;currentUser=null;$('authBack').style.display='flex';$('authMessage').textContent='Este e-mail ainda não foi autorizado pelo administrador do Meu Financeiro. Solicite a liberação de acesso.';$('syncState').textContent='Acesso não autorizado';updateAccountMenu();await supabaseClient.auth.signOut();return;}}catch(accessCheckError){lastLoadedUserId=null;currentUser=null;$('authBack').style.display='flex';$('authMessage').textContent='Não foi possível validar sua autorização. Tente novamente em instantes.';$('syncState').textContent='Falha na validação de acesso';updateAccountMenu();console.error('Falha ao validar autorização',accessCheckError);return;}currentUser=user;$('authBack').style.display='none';updateAccountMenu();$('syncState').textContent='Carregando dados da nuvem...';try{const {data,error}=await supabaseClient.from('user_finance_data').select('data,updated_at').eq('user_id',user.id).maybeSingle();if(error)throw error;lastCloudUpdatedAt=data?.updated_at||null;subscribeRealtime(user.id);if(data&&data.data&&typeof data.data==='object'){const cloud=data.data;const cloudDb={items:Array.isArray(cloud.items)?cloud.items:[],cards:Array.isArray(cloud.cards)?cloud.cards:[],budget:Number(cloud.budget)||0,budgetUpdatedAt:cloud.budgetUpdatedAt||null,investments:Array.isArray(cloud.investments)?cloud.investments:[],cdi:cloud.cdi&&typeof cloud.cdi==='object'?cloud.cdi:null,customCategories:Array.isArray(cloud.customCategories)?cloud.customCategories:[],deletedCategories:Array.isArray(cloud.deletedCategories)?cloud.deletedCategories:[],categoryStatus:cloud.categoryStatus&&typeof cloud.categoryStatus==='object'?cloud.categoryStatus:{},_deleted:normalizeDeleted(cloud._deleted)};const pending=localStorage.getItem(STORE+'_pending')==='1';const cloudHasData=cloudDb.items.length||cloudDb.cards.length||cloudDb.budget||cloudDb.investments.length||!!cloudDb.cdi||cloudDb.customCategories.length||cloudDb.deletedCategories.length||cloudDb._deleted.items.length||cloudDb._deleted.cards.length||cloudDb._deleted.investments.length;const localHasData=db.items.length||db.cards.length||db.budget||(db.investments||[]).length||!!db.cdi||(db.customCategories||[]).length||(db.deletedCategories||[]).length||normalizeDeleted(db._deleted).items.length||normalizeDeleted(db._deleted).cards.length||normalizeDeleted(db._deleted).investments.length;if(!cloudHasData&&localHasData&&!pending){db=applyDeletions(db);localStorage.setItem(STORE,JSON.stringify(db));lastPersistedSnapshot=JSON.stringify(db);localStorage.setItem(STORE+'_pending','1');render();await syncToCloud();return;}if(pending){db=mergeSnapshots(cloudDb,db);}else{db=applyDeletions(cloudDb);}localStorage.setItem(STORE,JSON.stringify(db));lastPersistedSnapshot=JSON.stringify(db);render();$('syncState').textContent=pending?'Enviando alterações locais...':'Dados sincronizados';if(pending)await syncToCloud();}else{const localHasData=db.items.length||db.cards.length||db.budget||(db.investments||[]).length||!!db.cdi||(db.customCategories||[]).length||(db.deletedCategories||[]).length||normalizeDeleted(db._deleted).items.length||normalizeDeleted(db._deleted).cards.length||normalizeDeleted(db._deleted).investments.length;if(localHasData||localStorage.getItem(STORE+'_pending')==='1'){localStorage.setItem(STORE+'_pending','1');await syncToCloud();}else $('syncState').textContent='Conta conectada — pronto para sincronizar';}}catch(e){console.error('Erro ao carregar dados',e);lastLoadedUserId=null;$('syncState').textContent='Não foi possível acessar a nuvem';$('authMessage').textContent='Falha ao carregar a nuvem. Os dados locais foram preservados. Verifique a conexão e tente novamente.';} })();try{return await cloudLoadPromise}finally{cloudLoadPromise=null}}
 
+function openAccountSettings(){
+ if(!currentUser||!supabaseClient){alert('Entre na sua conta principal antes de alterar as credenciais.');return;}
+ if(currentUser.id!=='0258398a-b3b9-4ae5-b13d-fc1dde55c51f'){alert('Esta função está restrita à conta principal cadastrada. Nenhum dado foi alterado.');return;}
+ $('accountCurrentEmail').value=currentUser.email||'';$('accountNewEmail').value='uandreinovaes123@gmail.com';$('accountEmailMessage').textContent='';$('accountPasswordMessage').textContent='';$('accountNewPassword').value='';$('accountConfirmPassword').value='';$('accountSettingsModal').classList.add('open');
+}
+function closeAccountSettings(){$('accountSettingsModal').classList.remove('open')}
+$('accountEmailForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!currentUser||currentUser.id!=='0258398a-b3b9-4ae5-b13d-fc1dde55c51f'){$('accountEmailMessage').textContent='Conta principal não confirmada. Nada foi alterado.';return;}
+ const email=$('accountNewEmail').value.trim().toLowerCase();
+ if(!email||email===String(currentUser.email||'').toLowerCase()){$('accountEmailMessage').textContent='Informe um e-mail diferente do atual.';return;}
+ const btn=$('accountEmailSubmit');btn.disabled=true;$('accountEmailMessage').textContent='Enviando solicitação...';
+ try{const {data,error}=await supabaseClient.auth.updateUser({email});if(error)throw error;if(data?.user?.id&&data.user.id!=='0258398a-b3b9-4ae5-b13d-fc1dde55c51f')throw new Error('O identificador retornado não corresponde à conta principal.');$('accountEmailMessage').textContent='Solicitação enviada. Confira a caixa de entrada do novo e-mail e, se solicitado, também a do e-mail atual. O endereço só muda após as confirmações exigidas pelo Supabase.';}
+ catch(err){$('accountEmailMessage').textContent=err.message||'Não foi possível solicitar a alteração do e-mail.';}finally{btn.disabled=false;}
+};
+$('accountPasswordForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(!currentUser||currentUser.id!=='0258398a-b3b9-4ae5-b13d-fc1dde55c51f'){$('accountPasswordMessage').textContent='Conta principal não confirmada. Nada foi alterado.';return;}
+ const password=$('accountNewPassword').value,confirmPassword=$('accountConfirmPassword').value;
+ if(password.length<8){$('accountPasswordMessage').textContent='Use uma senha com pelo menos 8 caracteres.';return;}
+ if(password!==confirmPassword){$('accountPasswordMessage').textContent='As senhas não coincidem.';return;}
+ const btn=$('accountPasswordSubmit');btn.disabled=true;$('accountPasswordMessage').textContent='Atualizando senha...';
+ try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;$('accountPasswordMessage').textContent='Senha atualizada com sucesso. Sua conta e seus dados continuam os mesmos.';$('accountNewPassword').value='';$('accountConfirmPassword').value='';}
+ catch(err){$('accountPasswordMessage').textContent=err.message||'Não foi possível atualizar a senha.';}finally{btn.disabled=false;}
+};
 function updateAccountMenu(){
-  const b=$('connectAccountBtn');
+  const b=$('connectAccountBtn'),settings=$('accountSettingsBtn');
   if(b)b.style.display=currentUser?'none':'flex';
+  if(settings)settings.style.display=currentUser?.id==='0258398a-b3b9-4ae5-b13d-fc1dde55c51f'?'flex':'none';
 }
 function openAuthPanel(){
   $('authBack').style.display='flex';
