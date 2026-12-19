@@ -1173,7 +1173,7 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
  <h3>Meu Financeiro</h3>
  <div id="drawerHiddenTabs"></div>
  <button onclick="openNavSettings()">☷ &nbsp; Editar abas fixas</button>
- <button id="appUpdateMenuBtn" onclick="handleAppUpdateMenu()" style="border:1px solid #42c879;margin:4px 0 10px">↻ &nbsp; Forçar atualização</button>
+ 
  <button onclick="goDrawer('unnecessary')">! &nbsp; Gastos desnecessários</button>
  <button class="theme-choice" id="themeToggle" onclick="toggleTheme()"><span>◐ &nbsp; Tema escuro</span><span id="themeState">Desativado</span></button>
  <button onclick="exportBackup();toggleDrawer()">⇩ &nbsp; Exportar backup</button>
@@ -1775,37 +1775,13 @@ initAccountSummaryDetails();
 render();
 initAuth();
 
-// Atualização automática e opção manual no menu.
+// Atualização automática do aplicativo.
 let appUpdateRegistration=null,appWaitingWorker=null;
-function paintAppUpdateState(available,checking=false){
- const menu=document.getElementById('appUpdateMenuBtn'),menuIcon=document.getElementById('menuButton');
- if(menu){menu.textContent=available?'⬆  Atualização disponível — atualizar':'↻  '+(checking?'Verificando atualização…':'Verificar atualização');menu.style.borderColor=available?'#e0aa24':'#42c879';menu.style.background=available?'#fff8e5':'';menu.style.color=available?'#8a5a00':'';}
+function paintAppUpdateState(available){
+ const menuIcon=document.getElementById('menuButton');
  if(menuIcon){menuIcon.classList.toggle('has-update',!!available);menuIcon.setAttribute('aria-label',available?'Abrir menu — atualização disponível':'Abrir menu');}
 }
-async function handleAppUpdateMenu(){
- const button=document.getElementById('appUpdateMenuBtn');
- if(button){button.disabled=true;button.textContent='⟳  Procurando atualização…';}
- const finish=(available)=>{if(button){button.disabled=false;button.textContent=available?'⬆  Atualização disponível — atualizar':'↻  Forçar atualização';}};
- try{
-  if(!appUpdateRegistration)throw new Error('Registro de atualização ainda não está pronto.');
-  if(!appWaitingWorker)await appUpdateRegistration.update();
-  let worker=appWaitingWorker||appUpdateRegistration.waiting;
-  if(!worker&&appUpdateRegistration.installing){
-   worker=appUpdateRegistration.installing;
-   await new Promise((resolve,reject)=>{
-    const timeout=setTimeout(()=>reject(new Error('Tempo esgotado ao preparar a atualização.')),30000);
-    const done=()=>{if(worker.state==='installed'||worker.state==='redundant'){clearTimeout(timeout);worker.removeEventListener('statechange',done);resolve();}};
-    worker.addEventListener('statechange',done);done();
-   });
-   worker=appUpdateRegistration.waiting||worker;
-  }
-  if(!worker||worker.state!=='installed'){
-   finish(false);alert('Nenhuma atualização nova foi encontrada. Você já está com a versão mais recente.');return;
-  }
-  appWaitingWorker=worker;paintAppUpdateState(true);finish(true);
-  if(confirm('Atualização encontrada e pronta. Deseja forçar a instalação agora?'))worker.postMessage({type:'SKIP_WAITING'});
- }catch(e){finish(false);console.warn('Falha ao forçar atualização:',e);alert('Não foi possível buscar/aplicar a atualização agora. Confira sua conexão e tente novamente.');}
-}
+
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
