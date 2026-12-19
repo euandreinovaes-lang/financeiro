@@ -1849,6 +1849,30 @@ function saveNavSettings(){
  closeNavSettings();
 }
 function showPage(id){document.body.classList.toggle('home-mode',id==='home');document.body.classList.toggle('investment-mode',id==='investments');document.body.classList.toggle('expenses-mode',id==='expenses');document.body.classList.toggle('vale-mode',id==='valeAlimentacao');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
+
+// Navegação por gesto: deslize horizontalmente entre as abas principais.
+(function initSwipeNavigation(){
+ const area=document.querySelector('main.content');if(!area)return;
+ let startX=0,startY=0,startAt=0;
+ const blocked='input,textarea,select,button,a,[contenteditable="true"],.filters,.history-bars,.fii-history,.cdi-collapsible,details,[data-no-swipe]';
+ area.addEventListener('touchstart',event=>{
+  if(event.touches.length!==1||event.target.closest(blocked))return;
+  startX=event.touches[0].clientX;startY=event.touches[0].clientY;startAt=Date.now();
+ },{passive:true});
+ area.addEventListener('touchend',event=>{
+  if(!startAt||!event.changedTouches.length)return;
+  const dx=event.changedTouches[0].clientX-startX;
+  const dy=event.changedTouches[0].clientY-startY;
+  const elapsed=Date.now()-startAt;startAt=0;
+  if(elapsed>800||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.3)return;
+  if(document.querySelector('.modal.open,.drawerback.open,.authback'))return;
+  const pages=[...document.querySelectorAll('.navitem')].filter(item=>item.style.display!=='none').map(item=>item.dataset.page);
+  const current=document.querySelector('.page.active')?.id;
+  const index=pages.indexOf(current);if(index<0)return;
+  const nextIndex=dx<0?index+1:index-1;
+  if(nextIndex>=0&&nextIndex<pages.length)showPage(pages[nextIndex]);
+ },{passive:true});
+})();
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
 function categoryIcon(category,type){
  const key=String(category||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR');
