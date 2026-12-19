@@ -758,6 +758,90 @@ body.expenses-mode .account-compact small{font-size:9px}body.expenses-mode .acco
 body.dark #fiiModal>.sheet{background:linear-gradient(145deg,#1b2520,#1b2a22);border-color:var(--line)}
 @media(max-width:390px){#quickModal .quickform,#entryModal .entry-form,#investmentModal #investmentForm,#fiiModal #fiiForm{gap:10px}#quickModal .quickform>.formgrid{gap:10px}#quickModal input,#quickModal select,#entryModal input,#entryModal select,#investmentModal input,#investmentModal select,#fiiModal input,#fiiModal select{font-size:15px}#quickModal input[type="date"],#entryModal input[type="date"],#investmentModal input[type="date"],#fiiModal input[type="date"]{font-size:13px!important}}
 @media(max-width:340px){#quickModal .quickform>.formgrid,#entryModal .entry-form,#investmentModal #investmentForm,#fiiModal #fiiForm{grid-template-columns:minmax(0,1fr)}#entryModal .entry-form>.field:not(.full),#investmentModal #investmentForm>.field:not(.full),#fiiModal #fiiForm>.field:not(.full){grid-column:1/-1}}
+
+/* Identidade grafite + dourado — v100 */
+:root{--finance-gold:#e2b83f;--finance-gold-bright:#f2cf65;--finance-graphite:#202027;--finance-graphite-deep:#17171d;--finance-graphite-soft:#292930;--finance-graphite-line:#3b3b45}
+#quickModal .entry-sheet,#entryModal .entry-sheet,#investmentModal .investment-sheet,#fiiModal>.sheet{
+ background:linear-gradient(150deg,var(--finance-graphite),var(--finance-graphite-deep))!important;
+ border:1px solid var(--finance-graphite-line)!important;color:#f5f5f7!important;
+ box-shadow:0 18px 48px #0005!important
+}
+#quickModal .sheethead,#entryModal .sheethead,#investmentModal .sheethead,#fiiModal .sheethead{
+ border-bottom:1px solid #ffffff18;padding-bottom:12px
+}
+#quickModal .sheethead h3,#entryModal .sheethead h3,#investmentModal .sheethead h3,#fiiModal .sheethead h3{color:#fff}
+#quickModal .entry-subtitle,#entryModal .entry-subtitle,
+#investmentModal .investment-kicker,#fiiModal .investment-kicker{color:#b8b8c2}
+#quickModal .field label,#entryModal .field label,#investmentModal .field label,#fiiModal .field label{color:#c4c4cc}
+#quickModal input,#quickModal select,#entryModal input,#entryModal select,
+#investmentModal input,#investmentModal select,#fiiModal input,#fiiModal select{
+ background:#111116!important;color:#f5f5f7!important;border:1px solid #41414b!important;
+ color-scheme:dark
+}
+#quickModal input::placeholder,#entryModal input::placeholder,
+#investmentModal input::placeholder,#fiiModal input::placeholder{color:#858590}
+#quickModal input:focus,#quickModal select:focus,#entryModal input:focus,#entryModal select:focus,
+#investmentModal input:focus,#investmentModal select:focus,#fiiModal input:focus,#fiiModal select:focus{
+ border-color:var(--finance-gold)!important;box-shadow:0 0 0 3px #e2b83f25!important
+}
+#quickModal select,#entryModal select,#investmentModal select,#fiiModal select{
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e2b83f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E")!important
+}
+#quickModal .close,#entryModal .close,#investmentModal .close,#fiiModal .close{
+ background:#292930!important;border:1px solid #41414b!important;color:#e2b83f!important
+}
+#quickModal .quicktype button{background:#292930;color:#c4c4cc;border-color:#41414b}
+#quickModal .quicktype button.active{background:#e2b83f;color:#17171d;border-color:#e2b83f;box-shadow:0 4px 14px #e2b83f30}
+#quickModal .quicktype button#quickIncome.active{background:#246b49;color:#e8fff0;border-color:#3a9a69;box-shadow:none}
+#quickModal .submit,#entryModal .submit,#investmentModal .submit,#fiiModal .submit{
+ background:linear-gradient(110deg,#e2b83f,#f2cf65)!important;color:#201d13!important;
+ border:1px solid #f2cf65!important;box-shadow:0 7px 18px #e2b83f24!important
+}
+#quickModal .entry-more{color:#c4c4cc}
+#entryModal .danger,#investmentModal .danger{background:#482927!important;border-color:#75413d!important;color:#ffb2aa!important}
+#investmentModal .investment-heading .investment-kicker{color:var(--finance-gold)}
+#investmentModal .investment-heading h3{color:#fff}
+.cdi-collapsible{
+ background:linear-gradient(150deg,#202027,#17171d)!important;
+ border:1px solid #3b3b45!important;color:#f5f5f7;
+ box-shadow:0 10px 26px #08080d20
+}
+.cdi-collapsible>summary{color:#f5f5f7}
+.cdi-collapsible>summary small{color:#aaaab5}
+.cdi-collapsible>summary:after{color:var(--finance-gold)}
+.cdi-summary-value{color:var(--finance-gold-bright)!important}
+.invest-hero{
+ background:linear-gradient(135deg,#292930,#17171d)!important;
+ border:1px solid #454550;box-shadow:inset 3px 0 0 var(--finance-gold),0 9px 22px #0003
+}
+.invest-hero small{color:#c4c4cc}
+.invest-hero strong{color:var(--finance-gold-bright)}
+.invest-grid .invest-stat,.cdi-forecast{
+ background:#292930!important;border:1px solid #41414b!important;color:#f5f5f7
+}
+.invest-stat small,.cdi-forecast .sectiontitle,.cdi-forecast .muted{color:#c4c4cc}
+.invest-stat b{color:#f5f5f7}
+.forecast-item{background:#202027!important;border-color:#41414b!important}
+.forecast-item b{color:var(--finance-gold-bright)!important}
+.cdi-note{color:#b8b8c2}
+.fii-overview{
+ background:linear-gradient(150deg,#202027,#17171d)!important;
+ border:1px solid #3b3b45!important;color:#f5f5f7;
+ box-shadow:inset 3px 0 0 var(--finance-gold),0 10px 26px #08080d20
+}
+.fii-kicker,.fii-mini-grid small,.fii-holding-main small,.fii-holding-value small,.fii-footnote{color:#aaaab5}
+.fii-total,.fii-holding-main b,.fii-holding-value b{color:#f5f5f7}
+.fii-symbol{background:#3a3321!important;color:var(--finance-gold-bright)!important}
+.fii-mini-grid>div{background:#292930!important;border:1px solid #41414b}
+.fii-mini-grid b{color:var(--finance-gold-bright)}
+.fii-holding{border-color:#41414b}
+.fii-actions button{background:#292930!important;border-color:#41414b!important;color:#e2b83f!important}
+.fii-actions button.primary{background:linear-gradient(110deg,#e2b83f,#f2cf65)!important;color:#201d13!important;border-color:#f2cf65!important}
+.fii-history{border-color:#41414b}
+.fii-history summary{color:#f5f5f7}
+.fii-history summary:after{color:var(--finance-gold)}
+.fii-projection{color:var(--finance-gold-bright)}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
