@@ -13,31 +13,32 @@ header{background:var(--green);color:white;padding:15px 18px 18px;position:relat
 .brand{font-weight:800;font-size:17px;letter-spacing:.2px}.hello{font-size:11px;color:#d4eee0;margin-top:2px}
 .monthrow{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px 0 13px;font-weight:750}.monthrow button{border:0;background:none;color:white;font-size:21px}
 .balance-label{font-size:11px;color:#d3eadc}.balance-line{display:flex;justify-content:space-between;align-items:center;gap:10px}.balance{font-size:25px;font-weight:800;letter-spacing:-.5px}.balance-note{font-size:9px;color:#d7f0e0;margin-top:3px}.detail{font-size:11px;color:#d7f0e0}
-.financial-overview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:9px;margin-top:10px;align-items:stretch}
-.account-summary-card{min-width:0;padding:13px 12px 10px;background:#fff;color:#173b29;border:1px solid #dcebe1;border-radius:15px;box-shadow:0 5px 18px #00351b20}
-.balance-label{font-size:10px;color:#587365;font-weight:700}
-.balance-line{display:block}
-.balance{font-size:23px;line-height:1.15;color:#075b37;font-weight:850;letter-spacing:-.7px;overflow-wrap:anywhere;margin-top:5px}
-.balance-note{font-size:9px;color:#71877a;margin-top:5px;line-height:1.35}
-.bank-forecast{font-size:10px;font-weight:800;color:#087b45;margin-top:7px;line-height:1.35;font-variant-numeric:tabular-nums}body.dark .bank-forecast{color:#83e0aa}
-.account-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 7px;padding-top:9px;border-top:1px solid #e8f0eb}
-.account-summary-heading span{font-size:9px;font-weight:850;letter-spacing:.5px;color:#587365}
-.account-summary-toggle{border:1px solid #cfe2d5;border-radius:8px;padding:6px 8px;background:#f1f8f3;color:#087b45;font-size:9px;font-weight:800;white-space:nowrap}
-.account-summary-toggle:active{background:#e1f1e6}
+.financial-overview{display:block;margin-top:12px;padding:0 2px}
+.account-summary-card{min-width:0;padding:0;background:transparent;color:inherit;border:0;border-radius:0;box-shadow:none}
+.balance-line{display:block;padding:0 0 10px}
+.balance-label{font-size:12px;color:#e0f1e7;font-weight:800;letter-spacing:.15px}
+.balance{font-size:24px;line-height:1.15;color:#fff;font-weight:850;letter-spacing:-.6px;overflow-wrap:anywhere;margin-top:4px}
+.balance-note{font-size:9px;color:#d5eadc;margin-top:3px;line-height:1.3}
+.bank-forecast{font-size:10px;font-weight:800;color:#b7f0cc;margin-top:5px;line-height:1.35;font-variant-numeric:tabular-nums}
 .account-summary-details[hidden]{display:none}
-.account-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin:0}
-.account-compact>div{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 0;border-top:1px solid #edf2ee}
-.account-compact small{font-size:9px;color:#71877a;white-space:nowrap}
-.account-compact b{font-size:11px;color:#234b36;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;text-align:right}
-.account-compact .account-in{color:#087b45}.account-compact .account-out{color:#c34e45}
-.vale-header-line{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 11px;border:1px solid #ffffff35;border-radius:15px;background:linear-gradient(155deg,#08613b,#03472d);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 5px 18px #00351b20}
+.account-summary-section{padding:9px 0 0;border-top:1px solid #ffffff35}
+.account-summary-section+.account-summary-section{margin-top:10px}
+.account-summary-section-title{font-size:12px;font-weight:850;color:#fff;margin-bottom:5px}
+.account-compact{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+.account-compact>div{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px solid #ffffff20}
+.account-compact small{font-size:10px;color:#d7eadf;white-space:nowrap}
+.account-compact b{font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;text-align:right}
+.account-compact .account-in{color:#a9f0c4}.account-compact .account-out{color:#ffb7ae}
+.account-summary-toggle{display:block;margin:11px 0 0 auto;border:0;border-radius:0;padding:5px 0;background:transparent;color:#d5f4e1;font-size:10px;font-weight:800;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.account-summary-toggle:active{opacity:.75}
+.vale-header-line{min-width:0;display:block;padding:10px 0 0;margin-top:11px;border:0;border-top:1px solid #ffffff35;border-radius:0;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:none}
 .vale-header-line:active{opacity:.86}
-.vale-header-info{display:flex;align-items:center;gap:8px;min-width:0}
-.vale-header-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:#ffffff20;color:#fff;font-size:9px;font-weight:850;letter-spacing:.3px}
-.vale-header-title{font-size:10px;font-weight:850;color:#fff;line-height:1.25}
-.vale-header-note{display:block;font-size:8px;color:#cce7d7;margin-top:3px;line-height:1.3}
-.vale-header-value{font-size:clamp(13px,4vw,17px);font-weight:850;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
-@media(max-width:360px){.financial-overview{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:7px}.account-summary-card{padding:11px 9px 9px}.balance{font-size:20px}.account-summary-toggle{padding:5px 6px;font-size:8px}.account-compact{gap:0 6px}.account-compact small{font-size:8px}.account-compact b{font-size:10px}.vale-header-line{padding:11px 9px;gap:10px}.vale-header-value{font-size:13px}}
+.vale-header-info{display:flex;align-items:center;gap:0;min-width:0}
+.vale-header-icon{display:none}
+.vale-header-title{font-size:12px;font-weight:850;color:#fff;line-height:1.3}
+.vale-header-note{display:none}
+.vale-header-value{font-size:20px;font-weight:850;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.3px;margin-top:4px}
+@media(max-width:360px){.financial-overview{padding:0}.balance{font-size:22px}.account-compact>div{padding:5px 0}.account-summary-toggle{font-size:10px}.vale-header-value{font-size:19px}}
 
 .quickstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.quick{background:#ffffff18;border:1px solid #ffffff1f;border-radius:13px;padding:10px 12px}.quick span{display:block;font-size:11px;color:#d6ebdf}.quick b{display:block;font-size:16px;margin-top:3px}
 .content{padding:15px 14px}.page{display:none}.page.active{display:block}
@@ -649,24 +650,32 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
 <header>
  <div class="headrow"><button class="iconbtn" aria-label="Abrir menu" onclick="toggleDrawer()">☰</button><div style="text-align:center;flex:1"><div class="brand">Meu Financeiro</div><div class="hello">Organize sua vida financeira</div><div class="syncstate" id="syncState">Dados salvos neste aparelho</div></div></div>
  <div class="monthrow"><button onclick="shiftMonth(-1)">‹</button><span id="monthName">Mês</span><button onclick="shiftMonth(1)">›</button></div>
- <div class="financial-overview" aria-label="Saldos principais">
+ <div class="financial-overview" aria-label="Resumo financeiro">
   <div class="account-summary-card" aria-label="Saldo da conta bancária">
-   <div class="balance-line"><div class="balance-label">DINHEIRO NA CONTA</div><div class="balance" id="totalBalance">R$ 0,00</div><div class="balance-note">Saldo confirmado acumulado</div><div class="bank-forecast" id="bankForecast">Previsão de fechamento: R$ 0,00</div></div>
-   <div class="account-summary-heading"><span>DETALHES DO MÊS</span><button type="button" id="accountSummaryToggle" class="account-summary-toggle" aria-controls="accountSummaryDetails" aria-expanded="true" onclick="toggleAccountSummaryDetails()">Ocultar</button></div>
-   <div class="account-summary-details" id="accountSummaryDetails" aria-label="Movimentações da conta bancária no mês">
+   <div class="balance-line"><div class="balance-label">SALDO DA CONTA</div><div class="balance" id="totalBalance">R$ 0,00</div><div class="balance-note">Saldo confirmado</div></div>
+  </div>
+  <div class="account-summary-details" id="accountSummaryDetails" aria-label="Detalhes da conta e do vale">
+   <div class="account-summary-section" aria-label="Movimentações bancárias do mês">
     <div class="account-compact">
      <div><small>Entrou</small><b class="account-in" id="received">R$ 0,00</b></div>
      <div><small>Saiu</small><b class="account-out" id="spentFromBank">R$ 0,00</b></div>
      <div><small>A receber</small><b id="incomePendingSummary">R$ 0,00</b></div>
      <div><small>A pagar</small><b id="toPay">R$ 0,00</b></div>
+     <div><small>Previsão de fechamento</small><b class="account-in" id="bankForecast">R$ 0,00</b></div>
     </div>
    </div>
   </div>
   <div class="vale-header-line" role="button" tabindex="0" aria-label="Abrir vale-alimentação e adicionar valor" onclick="openValeEntry()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openValeEntry()}">
-   <div class="vale-header-info"><span class="vale-header-icon">VA</span><div><div class="vale-header-title">VALE-ALIMENTAÇÃO</div><small class="vale-header-note">Benefício separado</small></div></div>
+   <div class="vale-header-info"><div class="vale-header-title">VALE-ALIMENTAÇÃO</div></div>
    <div class="vale-header-value" id="valeHeaderBalance">R$ 0,00</div>
-   <small id="nextValeRecharge" hidden></small>
   </div>
+  <div class="account-summary-details" id="valeSummaryDetails" aria-label="Detalhes do vale-alimentação">
+   <div class="account-compact">
+    <div><small>Quanto saiu</small><b class="account-out" id="valeHeaderSpent">R$ 0,00</b></div>
+    <div><small>Próxima recarga</small><b id="nextValeRecharge">Nenhuma programada</b></div>
+   </div>
+  </div>
+  <button type="button" id="accountSummaryToggle" class="account-summary-toggle" aria-controls="accountSummaryDetails valeSummaryDetails" aria-expanded="true" onclick="toggleAccountSummaryDetails()">Ocultar detalhes</button>
  </div>
  <div class="quickstats" hidden><div class="quick"><span>↗ Receitas</span><b id="headIncome">R$ 0,00</b></div><div class="quick"><span>↘ Despesas</span><b id="headExpense">R$ 0,00</b></div></div>
  <div class="invest-header-summary" id="investHeaderSummary" hidden><div class="invest-header-month"><button type="button" onclick="shiftInvestmentMonth(-1)" aria-label="Mês anterior">‹</button><input id="investHeaderMonth" type="month" aria-label="Selecionar mês" onchange="selectInvestmentMonth(this.value)"><button type="button" onclick="shiftInvestmentMonth(1)" aria-label="Próximo mês">›</button></div><div class="invest-header-values"><div><small>Investido no mês</small><b id="investHeaderDeposits">R$ 0,00</b></div><div><small>Total resgatado no mês</small><b id="investHeaderWithdrawals">R$ 0,00</b></div></div></div>
@@ -1041,9 +1050,9 @@ function renderSpendingChart(items){
 }
 function sum(list,kind,status){return list.filter(x=>(!kind||x.type===kind)&&(!status||x.status===status)).reduce((a,x)=>a+(+x.value||0),0)}
 function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
-function updateAccountSummaryToggle(){const details=$('accountSummaryDetails'),button=$('accountSummaryToggle');if(!details||!button)return;const hidden=details.hidden;button.textContent=hidden?'Ver detalhes':'Ocultar';button.setAttribute('aria-expanded',String(!hidden));}
-function toggleAccountSummaryDetails(){const details=$('accountSummaryDetails');if(!details)return;details.hidden=!details.hidden;try{localStorage.setItem('meu_financeiro_account_details_hidden',details.hidden?'1':'0')}catch(e){}updateAccountSummaryToggle()}
-function initAccountSummaryDetails(){const details=$('accountSummaryDetails');if(!details)return;try{details.hidden=localStorage.getItem('meu_financeiro_account_details_hidden')==='1'}catch(e){}updateAccountSummaryToggle()}
+function updateAccountSummaryToggle(){const details=[$('accountSummaryDetails'),$('valeSummaryDetails')].filter(Boolean),button=$('accountSummaryToggle');if(!button||!details.length)return;const hidden=details.every(el=>el.hidden);button.textContent=hidden?'Mostrar detalhes':'Ocultar detalhes';button.setAttribute('aria-expanded',String(!hidden));}
+function toggleAccountSummaryDetails(){const details=[$('accountSummaryDetails'),$('valeSummaryDetails')].filter(Boolean);if(!details.length)return;const hide=details.some(el=>!el.hidden);details.forEach(el=>el.hidden=hide);try{localStorage.setItem('meu_financeiro_account_details_hidden',hide?'1':'0')}catch(e){}updateAccountSummaryToggle()}
+function initAccountSummaryDetails(){const details=[$('accountSummaryDetails'),$('valeSummaryDetails')].filter(Boolean);if(!details.length)return;let hidden=false;try{hidden=localStorage.getItem('meu_financeiro_account_details_hidden')==='1'}catch(e){}details.forEach(el=>el.hidden=hidden);updateAccountSummaryToggle()}
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
 function openValeEntry(){showPage('valeAlimentacao');$('valeMovementType').value='Consumo';toggleValeCreditCategory();const target=$('valeMovementValue');if(target){setTimeout(()=>{target.scrollIntoView({behavior:'smooth',block:'center'});target.focus({preventScroll:true})},100)}}
@@ -1262,7 +1271,7 @@ function initTheme(){
   applyTheme(saved);
 }
 
-function render(){let arr=monthItems(),valeExpenses=monthValeExpenses(),allExpenses=[...arr,...valeExpenses],inc=sum(arr,'Receita'),exp=sum(allExpenses,'Despesa'),pend=sum(arr,'Despesa','Pendente'),received=sum(arr,'Receita','Pago');renderValeAlimentacao();$('monthName').textContent=new Date(month+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('totalBalance').textContent=fmt(bankRealizedBalance());$('bankForecast').textContent='Previsão de fechamento: '+fmt(bankProjectedBalance());$('headIncome').textContent=fmt(inc);$('headExpense').textContent=fmt(exp);$('received').textContent=fmt(received);const paidBankExpenses=sum(arr,'Despesa','Pago'),pendingIncome=arr.filter(x=>x.type==='Receita'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0);$('spentFromBank').textContent=fmt(paidBankExpenses);$('incomePendingSummary').textContent=fmt(pendingIncome);$('toPay').textContent=fmt(pend);
+function render(){let arr=monthItems(),valeExpenses=monthValeExpenses(),allExpenses=[...arr,...valeExpenses],inc=sum(arr,'Receita'),exp=sum(allExpenses,'Despesa'),pend=sum(arr,'Despesa','Pendente'),received=sum(arr,'Receita','Pago');renderValeAlimentacao();$('monthName').textContent=new Date(month+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('totalBalance').textContent=fmt(bankRealizedBalance());$('bankForecast').textContent=fmt(bankProjectedBalance());$('valeHeaderSpent').textContent=fmt(sum(valeExpenses,'Despesa'));$('headIncome').textContent=fmt(inc);$('headExpense').textContent=fmt(exp);$('received').textContent=fmt(received);const paidBankExpenses=sum(arr,'Despesa','Pago'),pendingIncome=arr.filter(x=>x.type==='Receita'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0);$('spentFromBank').textContent=fmt(paidBankExpenses);$('incomePendingSummary').textContent=fmt(pendingIncome);$('toPay').textContent=fmt(pend);
 renderSpendingChart(allExpenses);let homeInv=cdiCalc();const hasHomeInvestment=investmentMovements().length>0;setHomeInvestmentValue($('homeInvestGross'),hasHomeInvestment?fmt(homeInv.gross)+' estimados ›':'Adicionar primeiro aporte ›',hasHomeInvestment);setHomeInvestmentValue($('homeInvestNet'),hasHomeInvestment?'Aplicado líquido: '+fmt(homeInv.net):'Veja seus investimentos e rendimento',hasHomeInvestment);
 const upcomingItems=[...db.items.filter(x=>x.status==='Pendente').map(x=>({...x,_upcomingDate:x.due||x.date})),...normalizeVale(db.valeAlimentacao).scheduled.map(x=>({...x,isValeScheduled:true,desc:'Recarga do Vale-alimentação',category:'Recarga programada',type:'Receita',status:'Pendente',_upcomingDate:x.date}))].filter(x=>String(x._upcomingDate||'').slice(0,7)===month).sort((a,b)=>(a._upcomingDate||'').localeCompare(b._upcomingDate||''));$('upcoming').innerHTML=upcomingItems.length?upcomingItems.slice(0,3).map(x=>x.isValeScheduled?`<div class="tx" onclick="showPage('valeAlimentacao')"><div class="symbol in">🥗</div><div class="txmain"><div class="txname">Recarga do Vale-alimentação</div><div class="txmeta">Programada • ${dateBR(x.date)}</div></div><div class="txright"><div class="txvalue green">+ ${fmt(x.value)}</div><div class="status pending">Programada</div></div></div>`:txHTML(x)).join(''):'<div class="empty">Nada por aqui ainda. Toque no + para adicionar.</div>';
 let ex=allExpenses.filter(x=>x.type==='Despesa'),incomes=db.items.filter(x=>x.type==='Receita'&&(x.status==='Pendente'?String(x.due||x.date||'').slice(0,7)===month:String(x.date||'').slice(0,7)===month));
