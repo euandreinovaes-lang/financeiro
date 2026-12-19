@@ -2253,7 +2253,23 @@ $('quickForm').onsubmit=e=>{
  const obj={...common,id:makeId('tx'),value,date,due:quickType==='Despesa'?$('quickDue').value:''};db.items.unshift(obj);
  if(persist()){$('quickModal').classList.remove('open');transactionSavedFeedback(quickType,desc,value)}
 };
-function deleteCurrentEntry(){const id=$('entryId').value;if(!id)return;if(confirm('Tem certeza de que deseja excluir este lançamento?')){const before=db.items.length;markDeleted('items',id);db.items=db.items.filter(x=>String(x.id)!==String(id));if(before===db.items.length){alert('Este lançamento já não está disponível.');return}if(persist())closeModal()}}
+function deleteCurrentEntry(){
+ const id=$('entryId').value;if(!id)return;
+ const selected=db.items.find(x=>String(x.id)===String(id));
+ if(!selected){alert('Este lançamento já não está disponível.');return}
+ const group=selected.installmentGroup;
+ const targets=group?db.items.filter(x=>String(x.installmentGroup)===String(group)):[selected];
+ const isInstallment=!!group&&targets.length>1;
+ const message=isInstallment
+  ? 'Esta compra possui '+targets.length+' parcelas. Ao excluir, todas as parcelas de todos os meses serão removidas. Deseja continuar?'
+  : 'Tem certeza de que deseja excluir este lançamento?';
+ if(!confirm(message))return;
+ const ids=new Set(targets.map(x=>String(x.id)));
+ targets.forEach(x=>markDeleted('items',x.id));
+ const before=db.items.length;db.items=db.items.filter(x=>!ids.has(String(x.id)));
+ if(before===db.items.length){alert('Este lançamento já não está disponível.');return}
+ if(persist())closeModal()
+}
 function exportBackup(){const data=JSON.stringify({app:'Meu Financeiro',version:2,exportedAt:new Date().toISOString(),...db},null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup-meu-financeiro-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.items)||!Array.isArray(data.cards))throw new Error('Formato inválido');if(!confirm('Restaurar este backup? Os dados atuais deste navegador serão substituídos.'))return;db=applyDeletions({items:data.items,cards:data.cards,budget:Number(data.budget)||0,budgetUpdatedAt:data.budgetUpdatedAt||db.budgetUpdatedAt||null,investments:Array.isArray(data.investments)?data.investments:[],fiis:Array.isArray(data.fiis)?data.fiis:(Array.isArray(db.fiis)?db.fiis:defaultFiiPortfolio()),cdi:data.cdi&&typeof data.cdi==='object'?data.cdi:db.cdi??null,_deleted:normalizeDeleted(data._deleted),customCategories:Array.isArray(data.customCategories)?data.customCategories:[],deletedCategories:Array.isArray(data.deletedCategories)?data.deletedCategories:[],categoryStatus:data.categoryStatus&&typeof data.categoryStatus==='object'?data.categoryStatus:{},valeAlimentacao:normalizeVale(data.valeAlimentacao)});if(persist())alert('Backup restaurado com sucesso.');else throw new Error('Falha ao salvar o backup restaurado')}catch(e){alert('Não foi possível restaurar: arquivo inválido ou danificado.')}finally{event.target.value=''}};reader.readAsText(file)}
 
