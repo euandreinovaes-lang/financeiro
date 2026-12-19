@@ -1411,6 +1411,13 @@ header .invest-header-values small{color:rgba(255,255,255,.62)}
  #quickModal .quickform>#quickInstallmentToggleWrap{grid-column:1/-1!important}
 }
 
+
+/* v157 — bloqueia zoom por toque duplo sem impedir zoom por pinça */
+html,body{
+ touch-action:manipulation;
+ -ms-touch-action:manipulation;
+}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
