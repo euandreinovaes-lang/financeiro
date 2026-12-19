@@ -650,6 +650,12 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
 @media(max-width:380px){.vale-form{gap:9px}.vale-entry-panel{padding:12px}.vale-form .submit{font-size:11px}.vale-movement{gap:7px}.vale-movement>strong{font-size:11px}.vale-delete{width:26px;flex-basis:26px}}
 @media(max-width:340px){.vale-form{grid-template-columns:1fr}.vale-form .field.full,.vale-form .vale-submit-wrap{grid-column:auto}.navitem{font-size:8px}}
 
+
+/* Cabeçalho contextual: cada página mostra apenas seu próprio resumo. */
+.financial-overview{display:none}
+.home-mode .financial-overview{display:grid}
+header>.investment-overview{display:none;margin:10px 0 0}
+.investment-mode header>.investment-overview{display:block}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
@@ -668,6 +674,17 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
 <header>
  <div class="headrow"><button class="iconbtn" aria-label="Abrir menu" onclick="toggleDrawer()">☰</button><div style="text-align:center;flex:1"><div class="brand">Meu Financeiro</div><div class="hello">Organize sua vida financeira</div><div class="syncstate" id="syncState">Dados salvos neste aparelho</div></div></div>
  <div class="monthrow"><button onclick="shiftMonth(-1)">‹</button><span id="monthName">Mês</span><button onclick="shiftMonth(1)">›</button></div>
+  <div class="investment-overview" aria-label="Resumo de investimentos">
+   <div class="investment-overview-main"><small>SALDO INVESTIDO</small><strong id="investmentTotalBalance">R$ 0,00</strong></div>
+   <div class="investment-account-line"><span>Saldo da conta</span><b id="investmentAccountBalance">R$ 0,00</b></div>
+   <div class="investment-summary-grid">
+    <div><small>Aportes CDI</small><b id="investmentSummaryContributions">R$ 0,00</b></div>
+    <div><small>Rendimento CDI</small><b id="investmentSummaryYield">R$ 0,00</b></div>
+    <div><small>Carteira FIIs</small><b id="investmentSummaryFiiValue">R$ 0,00</b></div>
+    <div><small>Dividendos no mês</small><b id="investmentSummaryFiiDividends">R$ 0,00</b></div>
+   </div>
+   <div class="investment-overview-note">Saldo investido = CDI bruto estimado + valor da carteira de FIIs. Nos FIIs, usa a cotação informada ou, se não houver, o preço médio de compra.</div>
+  </div>
  <div class="financial-overview" aria-label="Resumo financeiro">
   <div class="account-summary-card" aria-label="Saldo da conta bancária">
    <div class="balance-line"><div class="balance-label">SALDO DA CONTA</div><div class="balance" id="totalBalance">R$ 0,00</div><div class="balance-note">Saldo confirmado</div></div>
@@ -755,17 +772,7 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
  </section>
  <section id="investments" class="page">
   <div class="sectiontitle">Investimentos <span class="muted">Modalidades separadas</span></div>
-  <div class="investment-overview" aria-label="Resumo de investimentos">
-   <div class="investment-overview-main"><small>SALDO INVESTIDO</small><strong id="investmentTotalBalance">R$ 0,00</strong></div>
-   <div class="investment-account-line"><span>Saldo da conta</span><b id="investmentAccountBalance">R$ 0,00</b></div>
-   <div class="investment-summary-grid">
-    <div><small>Aportes CDI</small><b id="investmentSummaryContributions">R$ 0,00</b></div>
-    <div><small>Rendimento CDI</small><b id="investmentSummaryYield">R$ 0,00</b></div>
-    <div><small>Carteira FIIs</small><b id="investmentSummaryFiiValue">R$ 0,00</b></div>
-    <div><small>Dividendos no mês</small><b id="investmentSummaryFiiDividends">R$ 0,00</b></div>
-   </div>
-   <div class="investment-overview-note">Saldo investido = CDI bruto estimado + valor da carteira de FIIs. Nos FIIs, usa a cotação informada ou, se não houver, o preço médio de compra.</div>
-  </div>
+
   <details class="cdi-collapsible" open><summary><span><b>Renda fixa — CDI</b><small>Investimento a 100% do CDI</small></span><span class="cdi-summary-value" id="cdiCompactBalance">Ver detalhes</span></summary>
   <div class="invest-hero"><small>Total efetivamente investido</small><strong id="investNet">R$ 0,00</strong><small>Somente aportes menos resgates. Não inclui rendimento nem saldo em cotas.</small></div>
   <div hidden aria-hidden="true"><span id="investGross"></span><span id="investYield"></span><span id="investRate"></span><span id="investReturnLine"></span><span id="investContributed"></span><span id="investMonthly"></span><span id="investLastRate"></span><span id="investMonthlyList"></span></div><div class="invest-grid"><div class="invest-stat"><small>Total de aportes realizados</small><b id="investContributedView">R$ 0,00</b></div><div class="invest-stat"><small>Último CDI utilizado</small><b id="investLastRateView">Aguardando dados</b></div></div> 
@@ -1342,6 +1349,7 @@ function exportBackup(){const data=JSON.stringify({app:'Meu Financeiro',version:
 function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.items)||!Array.isArray(data.cards))throw new Error('Formato inválido');if(!confirm('Restaurar este backup? Os dados atuais deste navegador serão substituídos.'))return;db=applyDeletions({items:data.items,cards:data.cards,budget:Number(data.budget)||0,budgetUpdatedAt:data.budgetUpdatedAt||db.budgetUpdatedAt||null,investments:Array.isArray(data.investments)?data.investments:[],fiis:Array.isArray(data.fiis)?data.fiis:(Array.isArray(db.fiis)?db.fiis:defaultFiiPortfolio()),cdi:data.cdi&&typeof data.cdi==='object'?data.cdi:db.cdi??null,_deleted:normalizeDeleted(data._deleted),customCategories:Array.isArray(data.customCategories)?data.customCategories:[],deletedCategories:Array.isArray(data.deletedCategories)?data.deletedCategories:[],categoryStatus:data.categoryStatus&&typeof data.categoryStatus==='object'?data.categoryStatus:{},valeAlimentacao:normalizeVale(data.valeAlimentacao)});if(persist())alert('Backup restaurado com sucesso.');else throw new Error('Falha ao salvar o backup restaurado')}catch(e){alert('Não foi possível restaurar: arquivo inválido ou danificado.')}finally{event.target.value=''}};reader.readAsText(file)}
 
 initTheme();
+document.body.classList.add('home-mode');
 initAccountSummaryDetails();
 render();
 initAuth();
