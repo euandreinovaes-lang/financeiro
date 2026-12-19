@@ -13,12 +13,23 @@ header{background:var(--green);color:white;padding:15px 18px 18px;position:relat
 .brand{font-weight:800;font-size:17px;letter-spacing:.2px}.hello{font-size:11px;color:#d4eee0;margin-top:2px}
 .monthrow{display:flex;align-items:center;justify-content:center;gap:22px;margin:16px 0 13px;font-weight:750}.monthrow button{border:0;background:none;color:white;font-size:21px}
 .balance-label{font-size:11px;color:#d3eadc}.balance-line{display:flex;justify-content:space-between;align-items:center;gap:10px}.balance{font-size:25px;font-weight:800;letter-spacing:-.5px}.balance-note{font-size:9px;color:#d7f0e0;margin-top:3px}.detail{font-size:11px;color:#d7f0e0}
-.account-compact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;padding:8px 9px;background:#ffffff16;border:1px solid #ffffff24;border-radius:11px}
-.account-compact>div{min-width:0;display:flex;flex-direction:column;gap:2px}
-.account-compact small{font-size:9px;color:#d6ebdf;white-space:nowrap}
-.account-compact b{font-size:clamp(10px,2.8vw,12px);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.account-summary-card{margin-top:9px;padding:11px 12px 10px;background:#ffffff17;border:1px solid #ffffff2b;border-radius:14px}
+.account-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.account-summary-heading span{font-size:10px;font-weight:800;letter-spacing:.45px;color:#e0f2e7}
+.account-summary-heading small{font-size:9px;color:#cce7d7}
+.account-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin:0}
+.account-compact>div{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 1px;border-top:1px solid #ffffff24}
+.account-compact small{font-size:10px;color:#d6ebdf;white-space:nowrap}
+.account-compact b{font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;text-align:right}
 .account-compact .account-in{color:#baf2ce}.account-compact .account-out{color:#ffd0c9}
-@media(max-width:360px){.account-compact{gap:4px;padding:7px 6px}.account-compact small{font-size:8px}.account-compact b{font-size:10px}}
+.vale-header-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:10px 12px;border:1px solid #ffffff35;border-radius:14px;background:#064f32a8;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.vale-header-line:active{opacity:.82}
+.vale-header-info{display:flex;align-items:center;gap:9px;min-width:0}
+.vale-header-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:#ffffff20;color:#fff;font-size:10px;font-weight:850;letter-spacing:.3px}
+.vale-header-title{font-size:11px;font-weight:800;color:#fff}
+.vale-header-note{display:block;font-size:9px;color:#cce7d7;margin-top:2px}
+.vale-header-value{font-size:15px;font-weight:850;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:360px){.account-summary-card{padding:9px 10px}.account-compact{gap:0 9px}.account-compact small{font-size:9px}.account-compact b{font-size:11px}.vale-header-line{padding:9px 10px}.vale-header-value{font-size:14px}}
 
 .quickstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.quick{background:#ffffff18;border:1px solid #ffffff1f;border-radius:13px;padding:10px 12px}.quick span{display:block;font-size:11px;color:#d6ebdf}.quick b{display:block;font-size:16px;margin-top:3px}
 .content{padding:15px 14px}.page{display:none}.page.active{display:block}
@@ -630,14 +641,21 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
 <header>
  <div class="headrow"><button class="iconbtn" aria-label="Abrir menu" onclick="toggleDrawer()">☰</button><div style="text-align:center;flex:1"><div class="brand">Meu Financeiro</div><div class="hello">Organize sua vida financeira</div><div class="syncstate" id="syncState">Dados salvos neste aparelho</div></div></div>
  <div class="monthrow"><button onclick="shiftMonth(-1)">‹</button><span id="monthName">Mês</span><button onclick="shiftMonth(1)">›</button></div>
- <div class="balance-line"><div><div class="balance-label">Saldo bancário realizado</div><div class="balance" id="totalBalance">R$ 0,00</div><div class="balance-note">Considera apenas receitas recebidas e despesas pagas.</div></div></div>
- <div class="account-compact" aria-label="Resumo da conta bancária no mês">
-  <div><small>Entrou</small><b class="account-in" id="received">R$ 0,00</b></div>
-  <div><small>Saiu</small><b class="account-out" id="spentFromBank">R$ 0,00</b></div>
-  <div><small>A receber</small><b id="incomePendingSummary">R$ 0,00</b></div>
-  <div><small>A pagar</small><b id="toPay">R$ 0,00</b></div>
+ <div class="account-summary-card" aria-label="Resumo da conta bancária">
+  <div class="balance-line"><div><div class="balance-label">Saldo bancário</div><div class="balance" id="totalBalance">R$ 0,00</div><div class="balance-note">Saldo realizado • receitas recebidas menos despesas pagas.</div></div></div>
+  <div class="account-summary-heading"><span>RESUMO DO MÊS</span><small>Conta bancária</small></div>
+  <div class="account-compact" aria-label="Movimentações da conta bancária no mês">
+   <div><small>Entrou</small><b class="account-in" id="received">R$ 0,00</b></div>
+   <div><small>Saiu</small><b class="account-out" id="spentFromBank">R$ 0,00</b></div>
+   <div><small>A receber</small><b id="incomePendingSummary">R$ 0,00</b></div>
+   <div><small>A pagar</small><b id="toPay">R$ 0,00</b></div>
+  </div>
  </div>
- <div class="vale-header-line" role="button" tabindex="0" aria-label="Abrir vale-alimentação e adicionar valor" onclick="openValeEntry()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openValeEntry()}"><div><div class="balance-label">Vale-alimentação • saldo separado</div><div class="balance" id="valeHeaderBalance">R$ 0,00</div><small class="vale-separation-note">Benefício à parte; não entra no saldo da conta bancária.</small><small id="nextValeRecharge" hidden></small></div></div>
+ <div class="vale-header-line" role="button" tabindex="0" aria-label="Abrir vale-alimentação e adicionar valor" onclick="openValeEntry()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openValeEntry()}">
+  <div class="vale-header-info"><span class="vale-header-icon">VA</span><div><div class="vale-header-title">Vale-alimentação</div><small class="vale-header-note">Benefício separado da conta bancária</small></div></div>
+  <div class="vale-header-value" id="valeHeaderBalance">R$ 0,00</div>
+  <small id="nextValeRecharge" hidden></small>
+ </div>
  <div class="quickstats" hidden><div class="quick"><span>↗ Receitas</span><b id="headIncome">R$ 0,00</b></div><div class="quick"><span>↘ Despesas</span><b id="headExpense">R$ 0,00</b></div></div>
  <div class="invest-header-summary" id="investHeaderSummary" hidden><div class="invest-header-month"><button type="button" onclick="shiftInvestmentMonth(-1)" aria-label="Mês anterior">‹</button><input id="investHeaderMonth" type="month" aria-label="Selecionar mês" onchange="selectInvestmentMonth(this.value)"><button type="button" onclick="shiftInvestmentMonth(1)" aria-label="Próximo mês">›</button></div><div class="invest-header-values"><div><small>Investido no mês</small><b id="investHeaderDeposits">R$ 0,00</b></div><div><small>Total resgatado no mês</small><b id="investHeaderWithdrawals">R$ 0,00</b></div></div></div>
 </header>
