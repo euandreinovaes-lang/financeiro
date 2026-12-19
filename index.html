@@ -514,6 +514,14 @@ body.dark #quickModal .field input,body.dark #quickModal .field select,body.dark
  #quickModal .field input,#quickModal .field select{height:36px;min-height:36px;font-size:14px}
 }
 
+/* Distribuição correta dos campos em duas colunas */
+#quickModal .quickform>.field:has(#quickValue),
+#quickModal .quickform>.field:has(#quickDesc),
+#quickModal .quickform>.field:has(#quickDue),
+#quickModal .quickform>.field:has(#quickInstallmentEnabled){grid-column:span 1}
+#quickModal .quickform>.field:has(#quickInstallmentOptions),
+#quickModal .quickform>.submit,
+#quickModal .quickform>.entry-more{grid-column:1/-1}
 /* Entrada suave dos formulários */
 @keyframes financeModalBackdropIn{from{opacity:0}to{opacity:1}}
 @keyframes financeSheetRise{from{opacity:0;transform:translateY(54px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
