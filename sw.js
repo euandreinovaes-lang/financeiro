@@ -1,5 +1,5 @@
 const CACHE_PREFIX='meu-financeiro-shell-';
-const CACHE_NAME=CACHE_PREFIX+'v61';
+const CACHE_NAME=CACHE_PREFIX+'v62';
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(['./','./index.html'])).catch(()=>{}));
 });
