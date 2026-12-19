@@ -890,7 +890,7 @@ body.expenses-mode .account-summary-toggle{grid-column:1/-1;grid-row:4;justify-s
  <h3>Meu Financeiro</h3>
  <div id="drawerHiddenTabs"></div>
  <button onclick="openNavSettings()">☷ &nbsp; Editar abas fixas</button>
- <button id="appUpdateMenuBtn" onclick="handleAppUpdateMenu()" style="border:1px solid #42c879;margin:4px 0 10px">↻ &nbsp; Verificar atualização</button>
+ <button id="appUpdateMenuBtn" onclick="handleAppUpdateMenu()" style="border:1px solid #42c879;margin:4px 0 10px">↻ &nbsp; Forçar atualização</button>
  <button onclick="goDrawer('unnecessary')">! &nbsp; Gastos desnecessários</button>
  <button class="theme-choice" id="themeToggle" onclick="toggleTheme()"><span>◐ &nbsp; Tema escuro</span><span id="themeState">Desativado</span></button>
  <button onclick="exportBackup();toggleDrawer()">⇩ &nbsp; Exportar backup</button>
@@ -918,12 +918,12 @@ body.expenses-mode .account-summary-toggle{grid-column:1/-1;grid-row:4;justify-s
   <div class="field" id="quickSalaryRepeatWrap" style="display:none">
    <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:12px">
     <input id="quickSalaryRepeat" type="checkbox" style="width:17px;height:17px;min-height:17px;margin:0;accent-color:var(--green)">
-    Programar salário para vários meses
+    Programar salário a cada 15 dias
    </label>
    <div id="quickSalaryMonthsWrap" style="display:none;margin-top:8px">
-    <label for="quickSalaryMonths">Quantidade de meses (incluindo o primeiro)</label>
+    <label for="quickSalaryMonths">Quantidade de recebimentos (incluindo o primeiro)</label>
     <input id="quickSalaryMonths" type="number" min="2" max="24" step="1" value="3" inputmode="numeric">
-    <small style="display:block;color:var(--muted);font-size:10px;margin:5px 2px 0">Os próximos recebimentos serão criados como pendentes, na mesma data dos meses seguintes.</small>
+    <small style="display:block;color:var(--muted);font-size:10px;margin:5px 2px 0">Os próximos recebimentos serão programados em intervalos de 15 dias e ficarão pendentes.</small>
    </div>
   </div>
   <button class="submit" type="submit">Salvar lançamento</button><button type="button" class="entry-more" onclick="$('quickModal').classList.remove('open');openEntry()">Mais opções de lançamento</button>
@@ -1488,11 +1488,10 @@ function updateQuickSalaryRepeat(){
 }
 $('quickDesc').addEventListener('input',updateQuickSalaryRepeat);
 $('quickSalaryRepeat').addEventListener('change',()=>{$('quickSalaryMonthsWrap').style.display=$('quickSalaryRepeat').checked?'':'none'});
-function dateForSalaryMonth(date,offset){
+function dateForSalaryInterval(date,occurrenceIndex){
  const [year,monthNumber,day]=date.split('-').map(Number);
- const target=new Date(year,monthNumber-1+offset,1);
- const lastDay=new Date(target.getFullYear(),target.getMonth()+1,0).getDate();
- return target.getFullYear()+'-'+String(target.getMonth()+1).padStart(2,'0')+'-'+String(Math.min(day,lastDay)).padStart(2,'0');
+ const target=new Date(year,monthNumber-1,day+15*occurrenceIndex);
+ return target.getFullYear()+'-'+String(target.getMonth()+1).padStart(2,'0')+'-'+String(target.getDate()).padStart(2,'0');
 }
 
 
@@ -1513,17 +1512,17 @@ $('quickForm').onsubmit=e=>{
  const value=Number($('quickValue').value),desc=$('quickDesc').value.trim(),date=$('quickDate').value;
  if(!desc||!Number.isFinite(value)||value<=0||!date||!$('quickCategory').value){alert('Informe descrição, valor, categoria e data válida.');return}
  const category=$('quickCategory').value,repeat=quickType==='Receita'&&/sal[aá]rio/i.test(desc)&&$('quickSalaryRepeat').checked;
- const months=repeat?Number($('quickSalaryMonths').value):1;
- if(repeat&&(!Number.isInteger(months)||months<2||months>24)){alert('Escolha uma quantidade entre 2 e 24 meses.');return}
+ const occurrences=repeat?Number($('quickSalaryMonths').value):1;
+ if(repeat&&(!Number.isInteger(occurrences)||occurrences<2||occurrences>24)){alert('Escolha uma quantidade entre 2 e 24 recebimentos.');return}
  const group=repeat?makeId('salary'):null,createdAt=new Date().toISOString(),items=[];
- for(let i=0;i<months;i++){
-  const scheduledDate=i===0?date:dateForSalaryMonth(date,i);
+ for(let i=0;i<occurrences;i++){
+  const scheduledDate=i===0?date:dateForSalaryInterval(date,i);
   items.push({id:makeId('tx'),_updatedAt:createdAt,type:quickType,value,desc,category,classification:quickType==='Despesa'?'Essencial':$('quickClass').value,date:scheduledDate,status:i===0?$('quickStatus').value:'Pendente',due:'',payment:'',note:'',reason:quickType==='Despesa'?$('quickReason').value.trim():'',card:'',...(group?{recurrenceGroup:group,recurrenceIndex:i+1}:{})});
  }
  db.items.unshift(...items);
  if(persist()){
   $('quickModal').classList.remove('open');
-  transactionSavedFeedback(quickType,repeat?desc+' · '+months+' meses programados':desc,value);
+  transactionSavedFeedback(quickType,repeat?desc+' · '+occurrences+' recebimentos a cada 15 dias':desc,value);
  }
 };
 function deleteCurrentEntry(){const id=$('entryId').value;if(!id)return;if(confirm('Tem certeza de que deseja excluir este lançamento?')){const before=db.items.length;markDeleted('items',id);db.items=db.items.filter(x=>String(x.id)!==String(id));if(before===db.items.length){alert('Este lançamento já não está disponível.');return}if(persist())closeModal()}}
@@ -1547,11 +1546,28 @@ function paintAppUpdateState(available,checking=false){
  if(menuIcon){menuIcon.classList.toggle('has-update',!!available);menuIcon.setAttribute('aria-label',available?'Abrir menu — atualização disponível':'Abrir menu');}
 }
 async function handleAppUpdateMenu(){
- if(appWaitingWorker){if(confirm('Uma nova versão do Meu Financeiro está pronta. Atualizar agora?'))appWaitingWorker.postMessage({type:'SKIP_WAITING'});return;}
- if(!appUpdateRegistration){paintAppUpdateState(false,true);alert('Não foi possível acessar o serviço de atualização agora. Tente novamente em instantes.');paintAppUpdateState(false);return;}
- paintAppUpdateState(false,true);
- try{await appUpdateRegistration.update();if(appUpdateRegistration.waiting){appWaitingWorker=appUpdateRegistration.waiting;paintAppUpdateState(true);return;}paintAppUpdateState(false);alert('Você já está usando a versão mais recente.');}
- catch(e){paintAppUpdateState(false);alert('Não foi possível verificar atualizações. Confira sua conexão e tente novamente.');}
+ const button=document.getElementById('appUpdateMenuBtn');
+ if(button){button.disabled=true;button.textContent='⟳  Procurando atualização…';}
+ const finish=(available)=>{if(button){button.disabled=false;button.textContent=available?'⬆  Atualização disponível — atualizar':'↻  Forçar atualização';}};
+ try{
+  if(!appUpdateRegistration)throw new Error('Registro de atualização ainda não está pronto.');
+  if(!appWaitingWorker)await appUpdateRegistration.update();
+  let worker=appWaitingWorker||appUpdateRegistration.waiting;
+  if(!worker&&appUpdateRegistration.installing){
+   worker=appUpdateRegistration.installing;
+   await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(new Error('Tempo esgotado ao preparar a atualização.')),30000);
+    const done=()=>{if(worker.state==='installed'||worker.state==='redundant'){clearTimeout(timeout);worker.removeEventListener('statechange',done);resolve();}};
+    worker.addEventListener('statechange',done);done();
+   });
+   worker=appUpdateRegistration.waiting||worker;
+  }
+  if(!worker||worker.state!=='installed'){
+   finish(false);alert('Nenhuma atualização nova foi encontrada. Você já está com a versão mais recente.');return;
+  }
+  appWaitingWorker=worker;paintAppUpdateState(true);finish(true);
+  if(confirm('Atualização encontrada e pronta. Deseja forçar a instalação agora?'))worker.postMessage({type:'SKIP_WAITING'});
+ }catch(e){finish(false);console.warn('Falha ao forçar atualização:',e);alert('Não foi possível buscar/aplicar a atualização agora. Confira sua conexão e tente novamente.');}
 }
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
