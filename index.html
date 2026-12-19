@@ -2067,7 +2067,7 @@ function renderFiis(){if(!Array.isArray(db.fiis))db.fiis=defaultFiiPortfolio();
  const estimatedDividends=fiiDividendEstimate(),divs=events.filter(e=>e.type==="Dividendo").reduce((n,e)=>n+(Number(e.value)||0),0);
  $("fiiInvested").textContent=fmt(invested);$("fiiCompactBalance").textContent=fmt(invested);$("fiiMonthDividends").textContent=fmt(estimatedDividends);$("investHeaderFii").textContent=fmt(market>0?market:invested);$("investHeaderDividends").textContent=fmt(estimatedDividends);$("fiiCount").textContent=db.fiis.filter(f=>(Number(f.quantity)||0)>0).length+" fundos";const quoteDates=db.fiis.filter(f=>Number(f.currentPrice)>0&&f.priceDate).map(f=>f.priceDate).sort();$("fiiSummaryNote").textContent=market>0?"Valor de mercado pela última cotação salva"+(quoteDates.length?" • fechamento de "+dateBR(quoteDates[quoteDates.length-1]):""):"Total pelo preço médio de compra • cotação atual não informada";
  const tickerSelect=$("fiiTicker"),selectedTicker=tickerSelect.value;tickerSelect.innerHTML=db.fiis.map(f=>'<option value="'+esc(f.ticker)+'">'+esc(f.ticker)+'</option>').join("");if(db.fiis.some(f=>f.ticker===selectedTicker))tickerSelect.value=selectedTicker;
- $("fiiHoldings").innerHTML=db.fiis.map(f=>{const q=Number(f.quantity)||0,a=Number(f.avgPrice)||0,p=Number(f.currentPrice)||0,ref=FII_LAST_DISTRIBUTIONS[String(f.ticker||"").toUpperCase()];return '<div class="fii-holding"><div class="fii-holding-main"><b>'+esc(f.ticker)+'</b><small>'+q.toLocaleString("pt-BR",{maximumFractionDigits:4})+' cotas • PM '+fmt(a)+(f.dy12m!==null&&f.dy12m!==undefined&&Number.isFinite(Number(f.dy12m))?' • DY 12m '+(Number(f.dy12m)*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'')+'</small><div class="fii-unit-actions"><button type="button" onclick="openFiiMovement(\'Compra\',\''+esc(f.ticker)+'\')">＋ Incluir</button><button type="button" '+(q<=0?'disabled':'')+' onclick="openFiiMovement(\'Venda\',\''+esc(f.ticker)+'\')">− Vender cotas</button><button type="button" class="danger" '+(q>0||((f.events||[]).length>0)?'disabled':'')+' onclick="removeFiiFromPortfolio(\''+esc(f.ticker)+'\')">Excluir fundo</button></div></div><div class="fii-holding-value"><b>'+(p>0?fmt(q*p):fmt(q*a))+'</b><small>'+(p>0?"Valor de mercado":"Pelo custo médio")+'</small></div></div>'}).join("");
+ $("fiiHoldings").innerHTML=db.fiis.map(f=>{const q=Number(f.quantity)||0,a=Number(f.avgPrice)||0,p=Number(f.currentPrice)||0,ref=FII_LAST_DISTRIBUTIONS[String(f.ticker||"").toUpperCase()];return '<div class="fii-holding"><div class="fii-holding-main"><b>'+esc(f.ticker)+'</b><small>'+q.toLocaleString("pt-BR",{maximumFractionDigits:4})+' cotas • PM '+fmt(a)+(f.dy12m!==null&&f.dy12m!==undefined&&Number.isFinite(Number(f.dy12m))?' • DY 12m '+(Number(f.dy12m)*100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'')+(f.quoteError?' • Cotação não atualizada: '+esc(f.quoteError):'')+'</small><div class="fii-unit-actions"><button type="button" onclick="openFiiMovement(\'Compra\',\''+esc(f.ticker)+'\')">＋ Incluir</button><button type="button" '+(q<=0?'disabled':'')+' onclick="openFiiMovement(\'Venda\',\''+esc(f.ticker)+'\')">− Vender cotas</button><button type="button" class="danger" '+''+' onclick="removeFiiFromPortfolio(\''+esc(f.ticker)+'\')">Excluir fundo</button></div></div><div class="fii-holding-value"><b>'+(p>0?fmt(q*p):fmt(q*a))+'</b><small>'+(p>0?"Valor de mercado":"Pelo custo médio")+'</small></div></div>'}).join("");
  const months={};events.filter(e=>e.type==="Dividendo").forEach(e=>{const k=(e.date||"").slice(0,7);if(k)months[k]=(months[k]||0)+(Number(e.value)||0)});const keys=Object.keys(months).sort().reverse().slice(0,6);
  $("fiiMonthlyHistory").innerHTML=keys.length?keys.map(k=>'<div class="fii-holding"><div class="fii-holding-main"><b>'+new Date(k+"-01T12:00:00").toLocaleDateString("pt-BR",{month:"long",year:"numeric"})+'</b></div><div class="fii-holding-value"><b>'+fmt(months[k])+'</b><small>Dividendos recebidos e lançados</small></div></div>').join(""):"Nenhum dividendo recebido foi lançado ainda. A projeção acima é estimada pelo DY dos últimos 12 meses e pelo valor de mercado atual.";const annualDividendEstimate=estimatedDividends*12,hasLiveDy=db.fiis.some(f=>f.dy12m!==null&&f.dy12m!==undefined&&Number.isFinite(Number(f.dy12m))&&Number(f.currentPrice)>0);$("fiiProjection").textContent=estimatedDividends>0?"Projeção: "+fmt(estimatedDividends)+" por mês • "+fmt(annualDividendEstimate)+" em 12 meses, anualizada."+(hasLiveDy?" Calculada pelo DY dos últimos 12 meses e valor de mercado atual.":" Baseada nos últimos valores de referência cadastrados.")+" Não é garantia de pagamento; os rendimentos variam.":"A projeção será exibida quando houver cotação e referência de rendimento disponíveis.";
 }
@@ -2083,20 +2083,37 @@ async function updateFiiQuotes(){
  try{
   const response=await supabaseClient.functions.invoke("consultar-cotacoes-fiis",{body:{tickers}});
   if(response.error)throw response.error;
-  const data=response.data;if(!data||data.ok!==true||!Array.isArray(data.results))throw new Error(data&&data.error?data.error:"Resposta inválida da consulta.");
+  const data=response.data;if(!data||data.ok!==true||!Array.isArray(data.results))throw new Error(data&&data.error?data.error:"A consulta respondeu, mas não trouxe uma lista válida de cotações.");
   const list=JSON.parse(JSON.stringify(db.fiis||[])),success=[],failed=[];
-  for(const item of data.results){
-   const ticker=String(item&&item.ticker||"").toUpperCase(),f=list.find(x=>String(x.ticker||"").toUpperCase()===ticker),price=Number(item&&item.price),date=String(item&&item.date||"");
-   if(!f||item.ok!==true||!Number.isFinite(price)||price<=0||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||date>localDate()){failed.push(ticker+(item.error?": "+item.error:""));continue;}
-   f.currentPrice=price;f.priceDate=date;f.priceSource=String(item.source||"Capital Agora / B3 COTAHIST");if(item.dy12m!==null&&item.dy12m!==undefined&&Number.isFinite(Number(item.dy12m))&&Number(item.dy12m)>=0){f.dy12m=Number(item.dy12m);f.dyDate=String(item.dyDate||date);}success.push(ticker);
+  for(const ticker of tickers){
+   const item=data.results.find(x=>String(x&&x.ticker||"").toUpperCase()===ticker),f=list.find(x=>String(x.ticker||"").toUpperCase()===ticker);
+   if(!f)continue;
+   const price=Number(item&&item.price),date=String(item&&item.date||"");
+   if(!item||item.ok!==true||!Number.isFinite(price)||price<=0||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||date>localDate()){
+    const reason=!item?"A fonte não retornou este ticker.":item.error||(!Number.isFinite(price)||price<=0?"Preço ausente ou inválido.":!date?"Data de fechamento ausente.":date>localDate()?"A fonte retornou uma data futura.":"Resposta inválida.");
+    f.quoteError=String(reason).slice(0,180);f.quoteCheckedAt=new Date().toISOString();failed.push(ticker+": "+f.quoteError);continue;
+   }
+   f.currentPrice=price;f.priceDate=date;f.priceSource=String(item.source||"Capital Agora / B3 COTAHIST");f.quoteError=null;f.quoteCheckedAt=new Date().toISOString();
+   if(item.dy12m!==null&&item.dy12m!==undefined&&Number.isFinite(Number(item.dy12m))&&Number(item.dy12m)>=0){f.dy12m=Number(item.dy12m);f.dyDate=String(item.dyDate||date);}
+   success.push(ticker);
   }
-  if(success.length){db.fiis=list;if(!persist())throw new Error("Não foi possível salvar. Os dados anteriores foram restaurados.");}
+  db.fiis=list;
+  if(!persist())throw new Error("Não foi possível salvar. Os dados anteriores foram restaurados.");
+  renderInvestments();
   const summary=(success.length?success.length+" cotação(ões) atualizada(s): "+success.join(", ")+". ":"")+(failed.length?"Não atualizadas: "+failed.join("; ")+". ":"");
-  alert(summary||"Nenhuma cotação válida foi recebida. Os preços salvos foram mantidos.");
- }catch(error){console.error("Falha ao consultar cotações dos FIIs:",error);alert("Não foi possível atualizar. Os preços e demais dados foram mantidos. "+(error&&error.message?error.message:"Tente novamente mais tarde."));}
+  alert(summary||"Nenhuma cotação foi atualizada. Confira o status exibido em cada fundo.");
+ }catch(error){console.error("Falha ao consultar cotações dos FIIs:",error);alert("Não foi possível atualizar as cotações. Os preços já salvos foram mantidos. "+(error&&error.message?error.message:"Tente novamente mais tarde."));}
  finally{if(button){button.disabled=false;button.textContent="Buscar cotações";}}
 }
-function removeFiiFromPortfolio(ticker){const f=(db.fiis||[]).find(x=>String(x.ticker||"").toUpperCase()===String(ticker||"").toUpperCase());if(!f)return;if((Number(f.quantity)||0)>0||(f.events||[]).length>0){alert("Este fundo possui cotas ou movimentações registradas. Para proteger seu histórico, não é possível excluí-lo por aqui.");return;}if(!confirm("Excluir "+f.ticker+" da carteira? Essa ação não afeta os outros fundos."))return;markDeleted('fiis',f.id||f.ticker);db.fiis=db.fiis.filter(x=>x!==f);if(!persist()){alert("Não foi possível salvar a exclusão. O fundo foi mantido.");return;}renderInvestments();}
+function removeFiiFromPortfolio(ticker){
+ const f=(db.fiis||[]).find(x=>String(x.ticker||"").toUpperCase()===String(ticker||"").toUpperCase());if(!f)return;
+ const q=Number(f.quantity)||0,events=Array.isArray(f.events)?f.events.length:0;
+ const warning="Excluir "+f.ticker+" da carteira?"+(q>0||events>0?"\n\nEste fundo tem "+q+" cotas e "+events+" movimentação(ões). A posição e o histórico dele na área de FIIs serão removidos. Os lançamentos financeiros já registrados no Extrato serão preservados.":"\n\nO fundo será removido da carteira.")+"\n\nEsta ação não poderá ser desfeita.";
+ if(!confirm(warning))return;
+ markDeleted('fiis',f.id||f.ticker);db.fiis=db.fiis.filter(x=>x!==f);
+ if(!persist()){alert("Não foi possível salvar a exclusão. O fundo foi mantido.");return;}
+ renderInvestments();
+}
 function openAddFiiModal(){$("addFiiForm").reset();$("addFiiModal").classList.add("open");$("newFiiTicker").focus();}
 function closeAddFiiModal(){$("addFiiModal").classList.remove("open");}
 $("addFiiForm").onsubmit=e=>{e.preventDefault();const ticker=$("newFiiTicker").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!/^[A-Z]{4,6}[0-9]{1,2}$/.test(ticker)){alert("Informe um ticker válido da B3, por exemplo HGLG11.");return;}if((db.fiis||[]).some(f=>String(f.ticker||"").toUpperCase()===ticker)){alert("Esse fundo já está cadastrado na carteira.");return;}db.fiis=Array.isArray(db.fiis)?db.fiis:[];db.fiis.push({id:makeId("fii"),ticker,quantity:0,avgPrice:0,currentPrice:null,events:[]});if(persist()){closeAddFiiModal();updateFiiQuotes();}};
