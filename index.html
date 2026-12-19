@@ -2162,14 +2162,42 @@ function paintAppUpdateState(available){
  if(menuIcon){menuIcon.classList.toggle('has-update',!!available);menuIcon.setAttribute('aria-label',available?'Abrir menu — atualização disponível':'Abrir menu');}
 }
 
+function showMandatoryUpdate(){
+ if(document.getElementById('mandatoryUpdateGate'))return;
+ const overlay=document.createElement('div');
+ overlay.id='mandatoryUpdateGate';
+ overlay.setAttribute('role','alertdialog');
+ overlay.setAttribute('aria-modal','true');
+ overlay.setAttribute('aria-labelledby','mandatoryUpdateTitle');
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,12,10,.96);color:#f7f7f5;font-family:inherit;text-align:center';
+ const panel=document.createElement('div');
+ panel.style.cssText='width:min(100%,390px);padding:28px 22px;border:1px solid #66552b;border-radius:20px;background:#1c1c20;box-shadow:0 20px 60px #0009';
+ const title=document.createElement('h2');
+ title.id='mandatoryUpdateTitle';title.textContent='Atualização obrigatória';
+ title.style.cssText='margin:0 0 10px;font-size:22px;color:#f2cf65';
+ const message=document.createElement('p');
+ message.textContent='Uma nova versão do Meu Financeiro está disponível. Atualize o aplicativo para continuar usando.';
+ message.style.cssText='margin:0 0 22px;font-size:14px;line-height:1.55;color:#e5e5e5';
+ const button=document.createElement('button');
+ button.type='button';button.textContent='Atualizar agora';
+ button.style.cssText='width:100%;border:0;border-radius:12px;padding:14px 18px;background:#d9b64e;color:#171717;font-size:15px;font-weight:850';
+ button.addEventListener('click',()=>{
+  button.disabled=true;button.textContent='Atualizando…';
+  const worker=appWaitingWorker||(appUpdateRegistration&&appUpdateRegistration.waiting);
+  if(worker){worker.postMessage({type:'SKIP_WAITING'});}
+  else if(appUpdateRegistration){appUpdateRegistration.update().then(()=>{const waiting=appUpdateRegistration.waiting;if(waiting)waiting.postMessage({type:'SKIP_WAITING'});else{button.disabled=false;button.textContent='Tentar novamente';}}).catch(()=>{button.disabled=false;button.textContent='Tentar novamente';});}
+ });
+ panel.appendChild(title);panel.appendChild(message);panel.appendChild(button);overlay.appendChild(panel);document.body.appendChild(overlay);
+}
+
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
    appUpdateRegistration=reg;
    const hadController=!!navigator.serviceWorker.controller;let refreshing=false;
    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController||refreshing)return;refreshing=true;try{sessionStorage.setItem('meu_financeiro_update_notice','1');}catch(e){}window.location.reload();});
-   const adoptWaiting=()=>{if(reg.waiting&&navigator.serviceWorker.controller){appWaitingWorker=reg.waiting;paintAppUpdateState(true);}else paintAppUpdateState(false);};
-   reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller){appWaitingWorker=worker;paintAppUpdateState(true);}});});
+   const adoptWaiting=()=>{if(reg.waiting&&navigator.serviceWorker.controller){appWaitingWorker=reg.waiting;paintAppUpdateState(true);showMandatoryUpdate();}else paintAppUpdateState(false);};
+   reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller){appWaitingWorker=worker;paintAppUpdateState(true);showMandatoryUpdate();}});});
    adoptWaiting();
    const check=()=>{reg.update().then(adoptWaiting).catch(()=>{});};
    check();setInterval(check,5*60*1000);
