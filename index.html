@@ -1200,6 +1200,13 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
  border:1px solid color-mix(in srgb,var(--category-color) 48%,transparent);
 }
 #expenses .spend-category-info i em{filter:saturate(1.08)}
+
+/* Paleta dinâmica: novas categorias recebem cores inéditas — v113 */
+#expenses .spend-category-icon,
+#expenses .spend-readonly-icon{
+ background:color-mix(in srgb,var(--category-color) 25%,#24242c)!important;
+ border:1px solid color-mix(in srgb,var(--category-color) 52%,transparent);
+}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
@@ -1613,10 +1620,17 @@ function deleteValeMovement(id){
  const data=normalizeVale(db.valeAlimentacao);data.movements=data.movements.filter(m=>String(m.id)!==String(id));data.deleted=[...new Set([...data.deleted,String(id)])];db.valeAlimentacao=data;persist();
 }
 let spendCategoryPalette=new Map();
-const SPEND_CATEGORY_COLORS=['#55B8F2','#B18AE8','#F08B68','#54C6A5','#E6B84F','#E879AD','#7F9CF5','#C0A16B','#5BC4C9','#D9875B','#A3C85A','#D17BE0'];
 function spendCategoryColor(category){
  const key=String(category||'Outros');
- return spendCategoryPalette.get(key)||SPEND_CATEGORY_COLORS[0];
+ if(spendCategoryPalette.has(key))return spendCategoryPalette.get(key);
+ let hash=2166136261;for(let i=0;i<key.length;i++){hash^=key.charCodeAt(i);hash=Math.imul(hash,16777619)}
+ const used=[...spendCategoryPalette.values()].map(color=>Number(color.substring(4).split(' ')[0]));
+ const minGap=Math.max(5,Math.min(24,360/(spendCategoryPalette.size+2)*0.68));
+ let hue=(hash>>>0)%360,attempt=0;
+ while(used.some(value=>{const delta=Math.abs(value-hue);return Math.min(delta,360-delta)<minGap})&&attempt<360){hue=(hue+137.508)%360;attempt++}
+ const saturation=66+((hash>>>8)%17),lightness=57+((hash>>>16)%9);
+ const color='hsl('+hue.toFixed(2)+' '+saturation+'% '+lightness+'%)';
+ spendCategoryPalette.set(key,color);return color;
 }
 function spendReadonlyTxHTML(t){
  const status=t.status==='Pago'?'Pago':(t.due&&t.due<localDate()?'Vencido':'Pendente'),cls=status==='Pago'?'paid':(status==='Vencido'?'late':'pending');
@@ -1626,7 +1640,7 @@ function renderSpendingChart(items){
  const expenses=items.filter(x=>x.type==='Despesa'),groupOf=x=>x.isVale?'Vale-alimentação':(x.category||'Outros'),totals=new Map();
  expenses.forEach(x=>{const cat=groupOf(x),entry=totals.get(cat)||{total:0,paid:0,pending:0,count:0},value=Number(x.value)||0;entry.total+=value;entry.count++;if(x.status==='Pendente')entry.pending+=value;else entry.paid+=value;totals.set(cat,entry)});
  const ranked=[...totals.entries()].sort((a,b)=>b[1].total-a[1].total),chart=$('spendingChart'),detail=$('spendingDetail');if(!chart||!detail)return;
- spendCategoryPalette=new Map([...totals.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR')).map((cat,index)=>[cat,SPEND_CATEGORY_COLORS[index%SPEND_CATEGORY_COLORS.length]]));
+ totals.forEach((value,cat)=>spendCategoryColor(cat));
  const total=expenses.reduce((n,x)=>n+(Number(x.value)||0),0),paid=expenses.reduce((n,x)=>n+(x.status==='Pendente'?0:(Number(x.value)||0)),0),pending=total-paid;
  if(!ranked.length){chart.innerHTML='<div class="spend-modern-head"><div><span class="spend-modern-kicker">CONTROLE DE GASTOS</span><h2>Seus gastos</h2><p>Nenhuma despesa neste mês.</p></div></div><div class="spend-modern-empty"><div class="spend-empty-ring">—</div><b>Nenhum gasto registrado</b><span>Quando houver despesas no mês, elas aparecerão automaticamente neste painel.</span></div>';detail.innerHTML='';detail.hidden=true;return}
  if(selectedSpendCategory&&!totals.has(selectedSpendCategory))selectedSpendCategory=null;
