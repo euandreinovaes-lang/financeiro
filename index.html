@@ -1921,7 +1921,7 @@ function cdiSeriesDates(){return Object.keys(cdiRates).sort()}
 function cdiCalc(asOf=localDate()){
  const base=db.cdiBase&&db.cdiBase.date&&Number.isFinite(Number(db.cdiBase.balance))&&asOf>=db.cdiBase.date?db.cdiBase:null;
  const cutoff=base?(base.accruedThroughDate||base.date):null;
- const movements=investmentMovements().filter(x=>x.date&&x.date<=asOf&&(!base||x.date>base.date)).sort((a,b)=>a.date.localeCompare(b.date));
+ const movements=investmentMovements().filter(x=>x.date&&x.date<=asOf&&(!base||x.date>base.date||(x.date===base.date&&base.updatedAt&&Date.parse(x._updatedAt||0)>Date.parse(base.updatedAt)))).sort((a,b)=>a.date.localeCompare(b.date));
  const rateDates=cdiSeriesDates().filter(d=>d<=asOf);const dates=rateDates.filter(d=>!cutoff||d>cutoff);
  let balance=base?Math.max(0,Number(base.grossBalance??base.balance)||0):0;
  let netBalance=base?Math.max(0,Number(base.balance)||0):0;
