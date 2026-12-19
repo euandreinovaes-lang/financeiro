@@ -1220,6 +1220,20 @@ html{touch-action:manipulation}
 .modal{z-index:100!important}
 body:has(.modal.open) .fab{display:none!important;visibility:hidden!important;pointer-events:none!important}
 
+
+/* Cores separadas nos botões do modal Editar lançamento — v119 */
+#entryModal .entry-actions{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr;gap:12px}
+#entryModal .entry-actions .submit{
+ position:relative;z-index:1;background:#e2b83f!important;background-image:none!important;
+ color:#211b0b!important;border:1px solid #f2cf65!important;
+ box-shadow:0 4px 12px #e2b83f20!important
+}
+#entryModal .entry-actions .danger{
+ position:relative;z-index:1;background:#482927!important;background-image:none!important;
+ color:#ffb2aa!important;border:1px solid #75413d!important;
+ box-shadow:none!important
+}
+#entryModal .entry-actions button::before,#entryModal .entry-actions button::after{display:none!important;content:none!important}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
