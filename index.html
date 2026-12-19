@@ -1189,6 +1189,17 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
  #expenses .spend-donut-center span,
  #expenses .spend-donut-center small{font-size:10px}
 }
+
+/* Cores distintas e consistentes por categoria — v112 */
+#expenses .spend-category-icon{
+ background:color-mix(in srgb,var(--category-color) 24%,#24242c)!important;
+ border:1px solid color-mix(in srgb,var(--category-color) 48%,transparent);
+}
+#expenses .spend-readonly-icon{
+ background:color-mix(in srgb,var(--category-color) 24%,#24242c)!important;
+ border:1px solid color-mix(in srgb,var(--category-color) 48%,transparent);
+}
+#expenses .spend-category-info i em{filter:saturate(1.08)}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
@@ -1601,19 +1612,21 @@ function deleteValeMovement(id){
  if(!confirm('Excluir esta movimentação do vale-alimentação?'))return;
  const data=normalizeVale(db.valeAlimentacao);data.movements=data.movements.filter(m=>String(m.id)!==String(id));data.deleted=[...new Set([...data.deleted,String(id)])];db.valeAlimentacao=data;persist();
 }
+let spendCategoryPalette=new Map();
+const SPEND_CATEGORY_COLORS=['#55B8F2','#B18AE8','#F08B68','#54C6A5','#E6B84F','#E879AD','#7F9CF5','#C0A16B','#5BC4C9','#D9875B','#A3C85A','#D17BE0'];
 function spendCategoryColor(category){
- const value=String(category||'Outros').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR');
- let hash=2166136261;for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619)}
- return 'hsl('+((hash>>>0)%360)+' 72% 62%)';
+ const key=String(category||'Outros');
+ return spendCategoryPalette.get(key)||SPEND_CATEGORY_COLORS[0];
 }
 function spendReadonlyTxHTML(t){
  const status=t.status==='Pago'?'Pago':(t.due&&t.due<localDate()?'Vencido':'Pendente'),cls=status==='Pago'?'paid':(status==='Vencido'?'late':'pending');
- return '<div class="spend-readonly-row"><span class="spend-readonly-icon">'+categoryIcon(t.category,'Despesa')+'</span><span class="spend-readonly-main"><b>'+esc(t.desc||t.category||'Despesa')+'</b><small>'+esc(t.category||'Outros')+' · '+dateBR(t.date)+'</small></span><span class="spend-readonly-value"><b>'+fmt(t.value)+'</b><small class="'+cls+'">'+status+'</small></span></div>';
+ return '<div class="spend-readonly-row"><span class="spend-readonly-icon" style="--category-color:'+spendCategoryColor(t.isVale?'Vale-alimentação':(t.category||'Outros'))+'">'+categoryIcon(t.category,'Despesa')+'</span><span class="spend-readonly-main"><b>'+esc(t.desc||t.category||'Despesa')+'</b><small>'+esc(t.category||'Outros')+' · '+dateBR(t.date)+'</small></span><span class="spend-readonly-value"><b>'+fmt(t.value)+'</b><small class="'+cls+'">'+status+'</small></span></div>';
 }
 function renderSpendingChart(items){
  const expenses=items.filter(x=>x.type==='Despesa'),groupOf=x=>x.isVale?'Vale-alimentação':(x.category||'Outros'),totals=new Map();
  expenses.forEach(x=>{const cat=groupOf(x),entry=totals.get(cat)||{total:0,paid:0,pending:0,count:0},value=Number(x.value)||0;entry.total+=value;entry.count++;if(x.status==='Pendente')entry.pending+=value;else entry.paid+=value;totals.set(cat,entry)});
  const ranked=[...totals.entries()].sort((a,b)=>b[1].total-a[1].total),chart=$('spendingChart'),detail=$('spendingDetail');if(!chart||!detail)return;
+ spendCategoryPalette=new Map([...totals.keys()].sort((a,b)=>a.localeCompare(b,'pt-BR')).map((cat,index)=>[cat,SPEND_CATEGORY_COLORS[index%SPEND_CATEGORY_COLORS.length]]));
  const total=expenses.reduce((n,x)=>n+(Number(x.value)||0),0),paid=expenses.reduce((n,x)=>n+(x.status==='Pendente'?0:(Number(x.value)||0)),0),pending=total-paid;
  if(!ranked.length){chart.innerHTML='<div class="spend-modern-head"><div><span class="spend-modern-kicker">CONTROLE DE GASTOS</span><h2>Seus gastos</h2><p>Nenhuma despesa neste mês.</p></div></div><div class="spend-modern-empty"><div class="spend-empty-ring">—</div><b>Nenhum gasto registrado</b><span>Quando houver despesas no mês, elas aparecerão automaticamente neste painel.</span></div>';detail.innerHTML='';detail.hidden=true;return}
  if(selectedSpendCategory&&!totals.has(selectedSpendCategory))selectedSpendCategory=null;
