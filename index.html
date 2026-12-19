@@ -141,6 +141,26 @@ body.dark .home-invest{background:linear-gradient(120deg,#203b2d,#1b2520);border
 body.dark .home-invest b{color:#83e0aa}
 
 
+/* Privacidade dos valores na área de investimentos — ocultos por padrão. */
+.investment-page-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.investment-eye{flex:0 0 34px}
+body.investment-values-hidden #investHeaderSummary .invest-header-values b,
+body.investment-values-hidden #investments .invest-hero strong,
+body.investment-values-hidden #investments .invest-stat b,
+body.investment-values-hidden #investments .forecast-item b,
+body.investment-values-hidden #investments .forecast-item span,
+body.investment-values-hidden #investments .cdi-summary-value,
+body.investment-values-hidden #investments #fiiInvested,
+body.investment-values-hidden #investments #fiiMonthDividends,
+body.investment-values-hidden #investments .fii-total,
+body.investment-values-hidden #investments .fii-mini-grid b,
+body.investment-values-hidden #investments .fii-holding-main small,
+body.investment-values-hidden #investments .fii-holding-value b,
+body.investment-values-hidden #investments #fiiProjection,
+body.investment-values-hidden #investments .invest-row>b{
+ color:transparent!important;text-shadow:none!important;user-select:none
+}
+
 /* Projeções de CDI */
 .forecast-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
 .forecast-item{min-width:0;padding:12px 10px;border:1px solid var(--line);border-radius:12px;background:var(--mint);display:flex;flex-direction:column;gap:6px}
@@ -805,7 +825,7 @@ body.expenses-mode .account-summary-toggle{grid-column:1/-1;grid-row:4;justify-s
   <div class="sectiontitle">Histórico <span class="muted" id="valeMovementCount">0 movimentações</span></div><div class="panel" id="valeMovementList"><div class="empty">Adicione o primeiro crédito para começar.</div></div>
  </section>
  <section id="investments" class="page">
-  <div class="sectiontitle">Investimentos <span class="muted">Modalidades separadas</span></div>
+  <div class="sectiontitle investment-page-heading"><span>Investimentos <span class="muted">Modalidades separadas</span></span><button class="home-invest-eye investment-eye" id="investmentsEye" type="button" aria-label="Mostrar valores dos investimentos" title="Mostrar valores" onclick="toggleHomeInvestmentVisibility()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 
   <details class="cdi-collapsible" open><summary><span><b>Renda fixa — CDI</b><small>Investimento a 100% do CDI</small></span><span class="cdi-summary-value" id="cdiCompactBalance">Ver detalhes</span></summary>
   <div class="invest-hero"><small>Total efetivamente investido</small><strong id="investNet">R$ 0,00</strong><small>Somente aportes menos resgates. Não inclui rendimento nem saldo em cotas.</small></div>
@@ -1308,12 +1328,19 @@ function setHomeInvestmentValue(el,value,maskable){
   el.textContent=maskable&&!homeInvestmentVisible?'R$ ******':value;
 }
 function applyHomeInvestmentVisibility(){
+  document.body.classList.toggle('investment-values-hidden',!homeInvestmentVisible);
   ['homeInvestGross','homeInvestNet'].forEach(id=>{
     const el=$(id);if(!el)return;
     el.textContent=el.dataset.maskable==='1'&&!homeInvestmentVisible?'R$ ******':(el.dataset.fullValue||el.textContent);
   });
-  const eye=$('homeInvestEye');
-  if(eye){eye.innerHTML=homeInvestmentVisible?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';eye.setAttribute('aria-label',homeInvestmentVisible?'Ocultar valores investidos':'Mostrar valores investidos');eye.title=homeInvestmentVisible?'Ocultar valores':'Mostrar valores';}
+  const visibleIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>';
+  const hiddenIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  ['homeInvestEye','investmentsEye'].forEach(id=>{
+    const eye=$(id);if(!eye)return;
+    eye.innerHTML=homeInvestmentVisible?visibleIcon:hiddenIcon;
+    eye.setAttribute('aria-label',homeInvestmentVisible?'Ocultar valores investidos':'Mostrar valores investidos');
+    eye.title=homeInvestmentVisible?'Ocultar valores':'Mostrar valores';
+  });
 }
 function toggleHomeInvestmentVisibility(){homeInvestmentVisible=!homeInvestmentVisible;applyHomeInvestmentVisibility();}
 
@@ -1380,6 +1407,7 @@ function importBackup(event){const file=event.target.files?.[0];if(!file)return;
 
 initTheme();
 document.body.classList.add('home-mode');
+applyHomeInvestmentVisibility();
 initAccountSummaryDetails();
 render();
 initAuth();
