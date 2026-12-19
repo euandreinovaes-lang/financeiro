@@ -646,6 +646,13 @@ body.investment-mode #investHeaderSummary{display:block!important}
 .financial-overview{display:none}
 .home-mode .financial-overview{display:grid}
 
+/* Cabeçalho com proporção consistente em todas as abas. */
+header{padding:5px 13px 6px}
+.headrow{min-height:25px}
+.monthrow{gap:10px;margin:4px 0 3px;font-size:12px}
+.monthrow button{font-size:18px}
+@media(max-width:380px){header{padding:5px 10px 6px}.monthrow{gap:8px;margin:3px 0 2px}}
+
 /* Identidade e espaçamento compactos — aplicados de forma uniforme em todas as abas. */
 header{padding:7px 13px 8px}
 .headrow{min-height:27px}
