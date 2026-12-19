@@ -1212,6 +1212,9 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
 #expenses .spend-status-option{cursor:pointer;border-radius:10px;padding:5px;transition:background .18s,outline-color .18s}
 #expenses .spend-status-option.is-active{background:#ffffff12;outline:1px solid #d9b64c}
 #expenses .spend-status-option:focus-visible{outline:2px solid #d9b64c;outline-offset:2px}
+
+/* Evita zoom acidental por toque duplo; mantém zoom por pinça — v116 */
+html{touch-action:manipulation}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
