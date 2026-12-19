@@ -964,9 +964,10 @@ function deleteValeMovement(id){
 }
 function renderSpendingChart(items){
  const expenses=items.filter(x=>x.type==='Despesa');
+ const groupOf=x=>x.isVale?'Vale-alimentação':(x.category||'Outros');
  const totals=new Map();
  expenses.forEach(x=>{
-  const cat=x.category||'Outros',entry=totals.get(cat)||{total:0,paid:0,pending:0};
+  const cat=groupOf(x),entry=totals.get(cat)||{total:0,paid:0,pending:0};
   const value=Number(x.value)||0;entry.total+=value;
   if(x.status==='Pendente')entry.pending+=value;else entry.paid+=value;
   totals.set(cat,entry);
@@ -974,17 +975,21 @@ function renderSpendingChart(items){
  const ranked=[...totals.entries()].sort((a,b)=>b[1].total-a[1].total);
  const chart=$('spendingChart'),detail=$('spendingDetail');if(!chart||!detail)return;
  if(!ranked.length){chart.innerHTML='<div class="empty">Nenhuma despesa registrada neste mês.</div>';detail.innerHTML='<div class="spend-hint">Adicione uma despesa para visualizar seu consumo por categoria.</div>';return}
- if(selectedSpendCategory&&!ranked.some(([c])=>c===selectedSpendCategory))selectedSpendCategory=null;
+ if(selectedSpendCategory&&!totals.has(selectedSpendCategory))selectedSpendCategory=null;
  const max=ranked[0][1].total||1;
- chart.innerHTML='<div class="spend-legend"><span><i class="spend-dot" style="background:#ed7968"></i>Pago</span><span><i class="spend-dot" style="background:#355e7b"></i>Pendente</span></div><div class="spend-bars">'+ranked.map(([cat,v])=>{
+ chart.innerHTML='<div class="spend-legend"><span><i class="spend-dot" style="background:#ed7968"></i>Pago</span><span><i class="spend-dot" style="background:#355e7b"></i>Pendente</span></div><div class="spend-bars">'+ranked.map(([cat,v],i)=>{
   const paidH=v.paid/max*145,pendingH=v.pending/max*145;
-  return `<button style="--delay:${ranked.indexOf([cat,v])*65}ms" class="spend-col ${cat===selectedSpendCategory?'selected':''}" onclick="selectSpendCategory('${esc(cat).replace(/\\'/g,'&#39;')}')" aria-pressed="${cat===selectedSpendCategory}" title="${esc(cat)}: ${fmt(v.total)}"><span class="spend-total">${fmt(v.total)}</span><span class="spend-stack"><span class="spend-pending" style="height:${pendingH}px"></span><span class="spend-paid" style="height:${paidH}px"></span></span><span class="spend-label">${esc(cat)}</span></button>`;
+  return `<button style="--delay:${i*65}ms" class="spend-col ${cat===selectedSpendCategory?'selected':''}" onclick="selectSpendCategory('${esc(cat).replace(/\\'/g,'&#39;')}')" aria-pressed="${cat===selectedSpendCategory}" title="${esc(cat)}: ${fmt(v.total)}"><span class="spend-total">${fmt(v.total)}</span><span class="spend-stack"><span class="spend-pending" style="height:${pendingH}px"></span><span class="spend-paid" style="height:${paidH}px"></span></span><span class="spend-label">${esc(cat)}</span></button>`;
  }).join('')+'</div>';
  if(!selectedSpendCategory){detail.innerHTML='';detail.hidden=true;return;}
- const chosen=expenses.filter(x=>(x.category||'Outros')===selectedSpendCategory).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ const chosen=expenses.filter(x=>groupOf(x)===selectedSpendCategory).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
  const v=totals.get(selectedSpendCategory);
  detail.hidden=false;
- detail.innerHTML=`<div class="spend-detail-title">${esc(selectedSpendCategory)} • ${fmt(v.total)}</div><div class="spend-hint">Pago: ${fmt(v.paid)} · Pendente: ${fmt(v.pending)} · ${chosen.length} lançamento(s). Toque em um item para editar.</div>${chosen.map(txHTML).join('')}`;
+ if(selectedSpendCategory==='Vale-alimentação'){
+  detail.innerHTML=`<div class="spend-detail-title">Vale-alimentação • ${fmt(v.total)}</div><div class="spend-hint">Consumos separados por categoria informada no Vale. Toque em um lançamento para abrir a movimentação original.</div>${chosen.map(x=>txHTML({...x,desc:x.category||'Consumo do Vale',category:x.category||'Alimentação'})).join('')}`;
+ }else{
+  detail.innerHTML=`<div class="spend-detail-title">${esc(selectedSpendCategory)} • ${fmt(v.total)}</div><div class="spend-hint">Pago: ${fmt(v.paid)} · Pendente: ${fmt(v.pending)} · ${chosen.length} lançamento(s). Toque em um item para editar.</div>${chosen.map(txHTML).join('')}`;
+ }
 }
 function sum(list,kind,status){return list.filter(x=>(!kind||x.type===kind)&&(!status||x.status===status)).reduce((a,x)=>a+(+x.value||0),0)}
 function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
