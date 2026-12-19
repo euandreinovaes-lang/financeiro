@@ -100,6 +100,8 @@ body.dark .theme-choice span:last-child{color:#83e0aa}
 .home-invest b{font-size:15px;color:var(--green)}
 .home-invest span:not(.home-invest-icon){font-size:10px;color:var(--muted)}
 .home-invest-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:var(--green);color:white;font-size:20px;flex:0 0 37px}
+.home-invest-eye{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--green);font-size:17px;padding:0}
+body.dark .home-invest-eye{background:#1b2520;color:#83e0aa;border-color:var(--line)}
 body.dark .secondary-action{background:#1b2520;color:#83e0aa;border-color:var(--line)}
 body.dark .home-invest{background:linear-gradient(120deg,#203b2d,#1b2520);border-color:var(--line)}
 body.dark .home-invest b{color:#83e0aa}
@@ -638,6 +640,7 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
   <div class="sectiontitle">Próximos lançamentos <span class="muted" onclick="showPage('statement')">Ver todos ›</span></div><div class="panel" id="upcoming"></div>
   <div class="home-invest" onclick="showPage('investments')">
    <div><small>Investimentos • 100% CDI</small><b id="homeInvestGross">Consultar saldo estimado ›</b><span id="homeInvestNet">Acompanhe seu rendimento</span></div>
+   <button class="home-invest-eye" id="homeInvestEye" type="button" aria-label="Mostrar valores investidos" title="Mostrar valores" onclick="event.stopPropagation();toggleHomeInvestmentVisibility()">👁️</button>
    <span class="home-invest-icon">↗</span>
   </div>
  </section>
@@ -1176,6 +1179,22 @@ $('investmentForm').onsubmit=e=>{e.preventDefault();const id=$('investmentId').v
 function deleteInvestment(){const id=$('investmentId').value;if(!id)return;if(confirm('Excluir esta movimentação?')){const before=db.investments.length;markDeleted('investments',id);db.investments=db.investments.filter(x=>String(x.id)!==String(id));if(before===db.investments.length){alert('Esta movimentação já não está disponível.');return}if(persist()){closeInvestment();renderInvestments()}}}
 
 
+let homeInvestmentVisible=false;
+function setHomeInvestmentValue(el,value,maskable){
+  el.dataset.fullValue=value;
+  el.dataset.maskable=maskable?'1':'0';
+  el.textContent=maskable&&!homeInvestmentVisible?'R$ ******':value;
+}
+function applyHomeInvestmentVisibility(){
+  ['homeInvestGross','homeInvestNet'].forEach(id=>{
+    const el=$(id);if(!el)return;
+    el.textContent=el.dataset.maskable==='1'&&!homeInvestmentVisible?'R$ ******':(el.dataset.fullValue||el.textContent);
+  });
+  const eye=$('homeInvestEye');
+  if(eye){eye.textContent='👁️';eye.setAttribute('aria-label',homeInvestmentVisible?'Ocultar valores investidos':'Mostrar valores investidos');eye.title=homeInvestmentVisible?'Ocultar valores':'Mostrar valores';}
+}
+function toggleHomeInvestmentVisibility(){homeInvestmentVisible=!homeInvestmentVisible;applyHomeInvestmentVisibility();}
+
 const THEME_KEY='financeiro_theme';
 function applyTheme(theme){
   const dark=theme==='dark';
@@ -1197,7 +1216,7 @@ function initTheme(){
 }
 
 function render(){let arr=monthItems(),valeExpenses=monthValeExpenses(),allExpenses=[...arr,...valeExpenses],inc=sum(arr,'Receita'),exp=sum(allExpenses,'Despesa'),pend=sum(arr,'Despesa','Pendente'),received=sum(arr,'Receita','Pago');renderValeAlimentacao();$('monthName').textContent=new Date(month+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('totalBalance').textContent=fmt(bankRealizedBalance());$('headIncome').textContent=fmt(inc);$('headExpense').textContent=fmt(exp);$('received').textContent=fmt(received);const paidBankExpenses=sum(arr,'Despesa','Pago'),pendingIncome=arr.filter(x=>x.type==='Receita'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0);$('spentFromBank').textContent=fmt(paidBankExpenses);$('incomePendingSummary').textContent=fmt(pendingIncome);$('toPay').textContent=fmt(pend);
-renderSpendingChart(allExpenses);let homeInv=cdiCalc();$('homeInvestGross').textContent=investmentMovements().length?fmt(homeInv.gross)+' estimados ›':'Adicionar primeiro aporte ›';$('homeInvestNet').textContent=investmentMovements().length?'Aplicado líquido: '+fmt(homeInv.net):'Veja seus investimentos e rendimento';
+renderSpendingChart(allExpenses);let homeInv=cdiCalc();const hasHomeInvestment=investmentMovements().length>0;setHomeInvestmentValue($('homeInvestGross'),hasHomeInvestment?fmt(homeInv.gross)+' estimados ›':'Adicionar primeiro aporte ›',hasHomeInvestment);setHomeInvestmentValue($('homeInvestNet'),hasHomeInvestment?'Aplicado líquido: '+fmt(homeInv.net):'Veja seus investimentos e rendimento',hasHomeInvestment);
 const upcomingItems=[...db.items.filter(x=>x.status==='Pendente').map(x=>({...x,_upcomingDate:x.due||x.date})),...normalizeVale(db.valeAlimentacao).scheduled.map(x=>({...x,isValeScheduled:true,desc:'Recarga do Vale-alimentação',category:'Recarga programada',type:'Receita',status:'Pendente',_upcomingDate:x.date}))].filter(x=>String(x._upcomingDate||'').slice(0,7)===month).sort((a,b)=>(a._upcomingDate||'').localeCompare(b._upcomingDate||''));$('upcoming').innerHTML=upcomingItems.length?upcomingItems.slice(0,3).map(x=>x.isValeScheduled?`<div class="tx" onclick="showPage('valeAlimentacao')"><div class="symbol in">🥗</div><div class="txmain"><div class="txname">Recarga do Vale-alimentação</div><div class="txmeta">Programada • ${dateBR(x.date)}</div></div><div class="txright"><div class="txvalue green">+ ${fmt(x.value)}</div><div class="status pending">Programada</div></div></div>`:txHTML(x)).join(''):'<div class="empty">Nada por aqui ainda. Toque no + para adicionar.</div>';
 let ex=allExpenses.filter(x=>x.type==='Despesa'),incomes=db.items.filter(x=>x.type==='Receita'&&(x.status==='Pendente'?String(x.due||x.date||'').slice(0,7)===month:String(x.date||'').slice(0,7)===month));
 let unnecessary=ex.filter(x=>x.classification==='Desnecessário');$('unnecessaryTotal').textContent=fmt(sum(unnecessary));$('unnecessaryCount').textContent=unnecessary.length;$('unnecessaryLargest').textContent=fmt(Math.max(0,...unnecessary.map(x=>+x.value||0)));let uq=$('unnecessarySearch').value.toLowerCase();$('unnecessaryList').innerHTML=listHTML(unnecessary.filter(x=>(x.desc+' '+x.category).toLowerCase().includes(uq)).slice().sort((a,b)=>b.date.localeCompare(a.date)));$('expenseTotalPage').textContent=fmt(sum(ex));$('expensePendingPage').textContent=fmt(sum(ex,null,'Pendente'));$('incomeTotalPage').textContent=fmt(sum(incomes));$('incomePendingPage').textContent=fmt(sum(incomes,null,'Pendente'));const incomePaid=sum(incomes,'Receita','Pago'),incomePending=sum(incomes,'Receita','Pendente'),incomeAll=incomePaid+incomePending,incomePct=incomeAll?incomePaid/incomeAll*100:0;$('incomeProgressLabel').textContent=Math.round(incomePct)+'% recebido';const paidBar=$('incomeProgressPaid'),pendingBar=$('incomeProgressPending');paidBar.style.width='0%';pendingBar.style.width='0%';requestAnimationFrame(()=>{paidBar.style.width=incomePct+'%';pendingBar.style.width=(100-incomePct)+'%'});$('expenseCount').textContent=ex.length+' lançamentos';
