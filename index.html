@@ -1426,30 +1426,30 @@ header .invest-header-values small{color:rgba(255,255,255,.62)}
  </section>
  <section id="updates" class="page">
   <div class="sectiontitle">Atualizações e correções <span class="muted">Histórico do aplicativo</span></div>
-  <div class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 139</b><small class="muted">19/12/2026</small></div><div style="font-size:13px;font-weight:750;margin-top:9px">Rendimento CDI alinhado à tela do Cofrinho Itaú</div><ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0"><li>Resumo de Investimentos passa a mostrar o rendimento líquido de referência de R$ 129,11.</li><li>Saldo líquido de R$ 7.556,32, rendimento bruto de R$ 168,20 e impostos de referência são discriminados separadamente.</li><li>A referência também é aplicada após carregar a nuvem, sem duplicar movimentações anteriores; rendimentos posteriores continuam estimados pelo CDI oficial.</li></ul></div>
-  <div class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 134</b><small class="muted">19/12/2026</small></div><div style="font-size:13px;font-weight:750;margin-top:9px">Saldo inicial alinhado à base confirmada</div><ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0"><li>O saldo inicial do HTML foi alinhado à base confirmada no Supabase: R$ 7.556,32 em 19/12/2026.</li><li>Após carregar os dados, o cálculo dinâmico substitui o valor inicial e incorpora as taxas oficiais do CDI.</li></ul></div>
-  <div class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 132</b><small class="muted">19/12/2026</small></div><div style="font-size:13px;font-weight:750;margin-top:9px">Correção da atualização e exibição do CDI</div><ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0"><li>Dados CDI recebidos da nuvem são aplicados ao cálculo antes da renderização.</li><li>Atualizações solicitadas durante outra consulta não são descartadas; ficam enfileiradas.</li><li>Saldo-base confirmado de R$ 7.556,32 permanece como referência até a próxima taxa oficial posterior à data-base.</li></ul></div>
+  <div class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 139</b><small class="muted">19/12/2026</small></div><div style="font-size:13px;font-weight:750;margin-top:9px">Melhorias no cálculo dos rendimentos CDI</div><ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0"><li>Resumo de Investimentos atualizado para apresentar o rendimento líquido.</li><li>Composição do saldo e rendimentos organizada para facilitar a conferência.</li><li>Sincronização ajustada para preservar a referência de cálculo e evitar duplicidade de movimentações.</li></ul></div>
+  <div class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 134</b><small class="muted">19/12/2026</small></div><div style="font-size:13px;font-weight:750;margin-top:9px">Ajuste da referência inicial dos investimentos</div><ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0"><li>Referência inicial de cálculo revisada e alinhada entre o aplicativo e a nuvem.</li><li>Atualização dinâmica mantida conforme a disponibilidade das taxas oficiais.</li></ul></div>
+  <div class="panel" style="margin-bottom:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 132</b><small class="muted">19/12/2026</small></div><div style="font-size:13px;font-weight:750;margin-top:9px">Correção da atualização e exibição dos investimentos</div><ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0"><li>Dados sincronizados passam a ser aplicados antes da atualização dos valores exibidos.</li><li>Solicitações de atualização durante outra consulta são preservadas em fila.</li><li>Referência de cálculo mantida até a chegada de novas taxas oficiais.</li></ul></div>
   <div class="panel" style="margin-bottom:14px">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 127</b><small class="muted">19/12/2026</small></div>
-   <div style="font-size:13px;font-weight:750;margin-top:9px">Ajustes no saldo e rendimento CDI</div>
+   <div style="font-size:13px;font-weight:750;margin-top:9px">Ajustes no cálculo dos rendimentos CDI</div>
    <ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0">
-    <li>Adicionado saldo-base para refletir o valor confirmado da aplicação.</li>
-    <li>Rendimento futuro calculado sobre o saldo-base, sem duplicar aportes anteriores.</li>
-    <li>Preservação da base CDI na sincronização com a nuvem.</li>
-    <li>Projeções continuam usando a última taxa diária disponível.</li>
+    <li>Referência de saldo integrada ao cálculo dos rendimentos.</li>
+    <li>Prevenção de duplicidade no processamento de movimentações anteriores.</li>
+    <li>Preservação dos dados durante a sincronização com a nuvem.</li>
+    <li>Projeções baseadas na última taxa diária disponível.</li>
    </ul>
   </div>
   <div class="panel" style="margin-bottom:14px">
    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 125</b><small class="muted">19/12/2026</small></div>
-   <div style="font-size:13px;font-weight:750;margin-top:9px">Saldo CDI atualizado no resumo</div>
+   <div style="font-size:13px;font-weight:750;margin-top:9px">Melhorias no resumo de investimentos</div>
    <ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0">
-    <li>Saldo principal passou a exibir o valor estimado com rendimento acumulado.</li>
-    <li>Aportes e rendimento permanecem discriminados.</li>
+    <li>Saldo estimado passa a considerar os rendimentos acumulados.</li>
+    <li>Aportes e rendimentos permanecem apresentados separadamente.</li>
     <li>Carteira de FIIs mantida separada da renda fixa.</li>
    </ul>
   </div>
   <div class="panel">
-   <div style="font-size:12px;color:var(--muted);line-height:1.6">Este histórico registra as principais melhorias e correções publicadas no aplicativo. Novas versões serão adicionadas aqui.</div>
+   <div style="font-size:12px;color:var(--muted);line-height:1.6">Este histórico registra as principais melhorias e correções publicadas no aplicativo, sem expor saldos ou informações financeiras pessoais.</div>
   </div>
  </section>
  <section id="investments" class="page">
