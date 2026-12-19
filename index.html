@@ -28,7 +28,7 @@ header{background:var(--green);color:white;padding:15px 18px 18px;position:relat
 .progress{height:7px;border-radius:20px;background:#edf1ee;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:var(--green);border-radius:20px}
 .cardline{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}.cardline:last-child{border:0}
 .bankcard{background:linear-gradient(130deg,#087b45,#19a667);color:white;border-radius:16px;padding:17px;margin:5px 0 13px;min-height:125px;box-shadow:0 8px 18px #087b4530}.bankcard .muted{color:#d6f0e1}.bankcard strong{font-size:19px;display:block;margin-top:18px}
-.fab{position:fixed;z-index:6;bottom:calc(82px + env(safe-area-inset-bottom));right:max(18px,calc((100vw - 480px)/2));width:54px;height:54px;border-radius:50%;border:0;background:var(--green2);color:white;font-size:30px;box-shadow:0 5px 15px #087b4544}
+.home-mode .fab{display:none}.fab{position:fixed;z-index:6;bottom:calc(82px + env(safe-area-inset-bottom));right:max(18px,calc((100vw - 480px)/2));width:54px;height:54px;border-radius:50%;border:0;background:var(--green2);color:white;font-size:30px;box-shadow:0 5px 15px #087b4544}
 nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .navinner{width:min(520px,100%);display:flex;justify-content:space-around;gap:1px}.navitem{border:0;background:none;color:#8a958e;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1;padding:3px 1px;font-weight:650}
 .drawerback{display:none;position:fixed;inset:0;background:#071a1077;z-index:8}.drawerback.open{display:block}.drawer{position:absolute;top:0;bottom:0;left:0;width:min(82vw,310px);background:white;padding:22px 16px;box-shadow:12px 0 35px #0002}.drawer h3{margin:8px 8px 20px;color:var(--green)}.drawer button{display:flex;width:100%;padding:14px 10px;border:0;border-radius:10px;background:white;text-align:left;color:var(--ink);font-weight:700}.drawer button:active{background:var(--mint)}.navitem .ico{font-size:19px;line-height:22px}.navitem.active{color:var(--green)}
@@ -612,7 +612,7 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
 @media(max-width:340px){.vale-form{grid-template-columns:1fr}.vale-form .field.full,.vale-form .vale-submit-wrap{grid-column:auto}.navitem{font-size:8px}}
 
 </style></head>
-<body>
+<body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
  <div class="authbox">
   <h2>Meu Financeiro</h2><p id="authIntro">Entre na sua conta para sincronizar seus dados entre computador e iPhone.</p>
@@ -1001,7 +1001,7 @@ function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMont
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
 function openValeEntry(){showPage('valeAlimentacao');$('valeMovementType').value='Consumo';toggleValeCreditCategory();const target=$('valeMovementValue');if(target){setTimeout(()=>{target.scrollIntoView({behavior:'smooth',block:'center'});target.focus({preventScroll:true})},100)}}
-function showPage(id){document.body.classList.toggle('investment-mode',id==='investments');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
+function showPage(id){document.body.classList.toggle('home-mode',id==='home');document.body.classList.toggle('investment-mode',id==='investments');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
 function categoryIcon(category,type){
  const key=String(category||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR');
