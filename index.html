@@ -1216,8 +1216,10 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
 /* Evita zoom acidental por toque duplo; mantém zoom por pinça — v116 */
 html{touch-action:manipulation}
 
-/* Modais e formulários devem ficar acima do botão flutuante — v117 */
-.modal{z-index:40!important}
+/* Botão flutuante some enquanto qualquer janela estiver aberta — v118 */
+.modal{z-index:100!important}
+body:has(.modal.open) .fab{display:none!important;visibility:hidden!important;pointer-events:none!important}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
