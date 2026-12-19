@@ -1373,6 +1373,44 @@ header .invest-header-values small{color:rgba(255,255,255,.62)}
  #entryModal .entry-form>.field:has(#entryDue) label{margin-bottom:2px!important}
 }
 
+
+/* v154 — bloco de vencimento e parcelamento mais compacto no lançamento rápido */
+#quickModal .quickform{row-gap:6px!important}
+#quickModal .quickform>#quickDueWrap,
+#quickModal .quickform>#quickInstallmentToggleWrap{grid-column:span 1!important;align-self:end}
+#quickModal #quickDueWrap label,
+#quickModal #quickInstallmentToggleWrap label{min-height:16px!important;margin:0 0 3px 2px!important}
+#quickModal #quickDueWrap input{height:39px!important;min-height:39px!important;padding:6px 8px!important}
+#quickModal #quickInstallmentToggleWrap label{
+ display:flex!important;align-items:center!important;gap:7px!important;
+ height:39px!important;min-height:39px!important;padding:0 8px!important;
+ margin:0!important;border:1px solid var(--line);border-radius:10px;
+ background:var(--bg);font-size:11px!important;line-height:1.2!important
+}
+#quickModal #quickInstallmentToggleWrap input[type="checkbox"]{
+ appearance:auto!important;-webkit-appearance:checkbox!important;
+ display:inline-block!important;width:17px!important;min-width:17px!important;
+ max-width:17px!important;height:17px!important;min-height:17px!important;
+ flex:0 0 17px!important;margin:0!important;padding:0!important
+}
+#quickModal #quickInstallmentOptions{
+ grid-column:1/-1!important;display:grid;grid-template-columns:minmax(0,1fr) 104px;
+ align-items:center;gap:3px 9px;padding:7px 9px;
+ border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--bg) 75%,transparent)
+}
+#quickModal #quickInstallmentOptions[hidden]{display:none!important}
+#quickModal #quickInstallmentOptions label{margin:0!important;font-size:11px!important}
+#quickModal #quickInstallmentOptions input{
+ height:36px!important;min-height:36px!important;padding:5px 8px!important
+}
+#quickModal #quickInstallmentPreview{
+ grid-column:1/-1;font-size:9px!important;line-height:1.25!important;margin:0!important
+}
+@media(max-width:360px){
+ #quickModal .quickform>#quickDueWrap,
+ #quickModal .quickform>#quickInstallmentToggleWrap{grid-column:1/-1!important}
+}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
