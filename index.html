@@ -1349,6 +1349,30 @@ header .account-summary-toggle{color:var(--gold);font-size:10px;margin:0;padding
 header .invest-header-values>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
 header .invest-header-values b{color:#fff}
 header .invest-header-values small{color:rgba(255,255,255,.62)}
+
+/* Ajuste compacto dos campos Valor e Vencimento no formulário avançado */
+#entryModal #entryValue,
+#entryModal #entryDue{
+ height:42px!important;
+ min-height:42px!important;
+ padding:7px 10px!important;
+}
+#entryModal .entry-form>.field:has(#entryValue),
+#entryModal .entry-form>.field:has(#entryDue){
+ margin:0!important;
+}
+#entryModal .entry-form>.field:has(#entryDue) label{
+ margin-bottom:3px!important;
+ line-height:1.2!important;
+}
+#entryModal .entry-form{row-gap:8px!important}
+@media(max-width:600px){
+ #entryModal #entryValue,#entryModal #entryDue{
+  height:40px!important;min-height:40px!important;padding:6px 10px!important;
+ }
+ #entryModal .entry-form>.field:has(#entryDue) label{margin-bottom:2px!important}
+}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
