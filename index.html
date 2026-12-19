@@ -669,9 +669,9 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
   <div class="vale-hero"><div class="vale-hero-top"><span>Saldo disponível</span><span class="vale-chip">VA</span></div><strong id="valePageBalance">R$ 0,00</strong><div class="vale-hero-foot"><span id="valeCreditsTotal">Créditos: R$ 0,00</span><span id="valeSpendTotal">Consumos: R$ 0,00</span></div></div>
   <div class="panel vale-entry-panel"><div class="sectiontitle" style="margin-top:0">Registrar movimentação</div>
    <form id="valeForm" class="vale-form" onsubmit="saveValeMovement(event)">
-    <div class="field"><label for="valeMovementType">Movimentação</label><select id="valeMovementType" onchange="toggleValeCreditCategory()"><option value="Credito">Adicionar crédito</option><option value="Consumo">Registrar consumo</option><option value="Programar">Programar recarga</option></select></div>
+    <div class="field"><label for="valeMovementType">Movimentação</label><select id="valeMovementType" onchange="toggleValeCreditCategory()"><option value="Consumo">Registrar consumo</option><option value="Credito">Adicionar crédito</option><option value="Programar">Programar recarga</option></select></div>
     <div class="field"><label for="valeMovementValue">Valor (R$)</label><input id="valeMovementValue" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></div>
-    <div class="field full" id="valeMovementCategoryWrap"><label id="valeMovementCategoryLabel" for="valeMovementCategory">Categoria do crédito</label><select id="valeMovementCategory"><option>Benefício mensal</option><option>Recarga extra</option><option>Ajuste</option><option>Estorno</option></select></div>
+    <div class="field full" id="valeMovementCategoryWrap"><label id="valeMovementCategoryLabel" for="valeMovementCategory">Categoria do gasto</label><select id="valeMovementCategory"></select></div>
     <div class="field full"><label for="valeMovementDesc" id="valeMovementDescLabel">Descrição</label><input id="valeMovementDesc" maxlength="100" placeholder="Ex.: Crédito mensal ou compra no mercado" required></div>
     <div class="field"><label for="valeMovementDate" id="valeMovementDateLabel">Data</label><input id="valeMovementDate" type="date" required></div>
     <div class="field vale-submit-wrap"><button class="submit" id="valeMovementSubmit" type="submit">Salvar movimentação</button></div>
@@ -912,7 +912,7 @@ function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getM
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 
 function monthItems(){return db.items.filter(x=>(x.date||'').slice(0,7)===month)}
-function monthValeExpenses(){return normalizeVale(db.valeAlimentacao).movements.filter(m=>m.type==='Consumo'&&(m.date||'').slice(0,7)===month).map(m=>({id:'vale:'+m.id,valeId:String(m.id),isVale:true,type:'Despesa',value:Number(m.value)||0,desc:m.desc,category:'Vale-alimentação',date:m.date,status:'Pago'}))}
+function monthValeExpenses(){return normalizeVale(db.valeAlimentacao).movements.filter(m=>m.type==='Consumo'&&(m.date||'').slice(0,7)===month).map(m=>({id:'vale:'+m.id,valeId:String(m.id),isVale:true,type:'Despesa',value:Number(m.value)||0,desc:m.desc,category:m.category||'Alimentação',date:m.date,status:'Pago'}))}
 let selectedSpendCategory=null;
 function selectSpendCategory(category){selectedSpendCategory=selectedSpendCategory===category?null:category;renderSpendingChart([...monthItems(),...monthValeExpenses()])}
 function openValeMovement(id){showPage('valeAlimentacao');const safeId=String(id).replace(/[^a-zA-Z0-9_-]/g,'');const row=document.querySelector('[data-vale-movement="'+safeId+'"]');if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.classList.add('vale-movement-focus');setTimeout(()=>row.classList.remove('vale-movement-focus'),1800)}}
@@ -924,7 +924,7 @@ function renderValeAlimentacao(){
  $('valeScheduledList').innerHTML=scheduled.length?'<div class="sectiontitle" style="font-size:12px;margin:14px 0 4px">Recargas previstas</div>'+scheduled.map(x=>'<div class="vale-schedule-item"><div class="vale-schedule-main"><b>'+esc(x.desc)+'</b><small>'+dateBR(x.date)+' · '+esc(x.category||'Recarga')+'</small></div><strong>'+fmt(x.value)+'</strong><button type="button" '+(x.date>localDate()?'disabled':'')+' onclick="completeValeSchedule(\''+esc(x.id)+'\')">'+(x.date>localDate()?'Aguardando':'Recebido')+'</button><button type="button" class="delete" aria-label="Excluir recarga programada" onclick="deleteValeSchedule(\''+esc(x.id)+'\')">×</button></div>').join(''):'<div class="empty" style="padding:14px 4px 2px">Nenhuma recarga programada.</div>';
  const date=$('valeMovementDate');if(date&&!date.value)date.value=localDate();toggleValeCreditCategory();
 }
-function toggleValeCreditCategory(){const type=$('valeMovementType').value,credit=type==='Credito',scheduled=type==='Programar';$('valeMovementCategoryWrap').hidden=!(credit||scheduled);$('valeMovementCategoryLabel').textContent=scheduled?'Categoria da recarga prevista':'Categoria do crédito';$('valeMovementDateLabel').textContent=scheduled?'Data prevista':'Data';$('valeMovementDescLabel').textContent=scheduled?'Descrição da recarga':'Descrição';$('valeMovementDesc').placeholder=scheduled?'Ex.: Próxima recarga':'Ex.: Crédito mensal ou compra no mercado';$('valeMovementSubmit').textContent=scheduled?'Salvar recarga programada':(credit?'Adicionar crédito':'Registrar consumo');$('valeMovementDate').min=scheduled?localDate():''}
+function toggleValeCreditCategory(){const type=$('valeMovementType').value,credit=type==='Credito',scheduled=type==='Programar',select=$('valeMovementCategory'),previous=select.value;$('valeMovementCategoryWrap').hidden=false;if(credit||scheduled){const opts=['Benefício mensal','Recarga extra','Ajuste','Estorno'];select.innerHTML=opts.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');select.value=opts.includes(previous)?previous:'Benefício mensal';$('valeMovementCategoryLabel').textContent=scheduled?'Categoria da recarga prevista':'Categoria do crédito';}else{const opts=categoryNames();select.innerHTML=opts.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');select.value=opts.includes(previous)?previous:(opts.includes('Alimentação')?'Alimentação':opts[0]||'');$('valeMovementCategoryLabel').textContent='Categoria do gasto';}$('valeMovementDateLabel').textContent=scheduled?'Data prevista':'Data';$('valeMovementDescLabel').textContent=scheduled?'Descrição da recarga':'Descrição';$('valeMovementDesc').placeholder=scheduled?'Ex.: Próxima recarga':(credit?'Ex.: Crédito mensal':'Ex.: Mercado, almoço, farmácia');$('valeMovementSubmit').textContent=scheduled?'Salvar recarga programada':(credit?'Adicionar crédito':'Registrar consumo');$('valeMovementDate').min=scheduled?localDate():''}
 function completeValeSchedule(id){
  const data=normalizeVale(db.valeAlimentacao),item=data.scheduled.find(x=>String(x.id)===String(id));if(!item)return;
  if(item.date>localDate()){alert('Esta recarga ainda está prevista para uma data futura.');return}
@@ -937,18 +937,18 @@ function deleteValeSchedule(id){
  const data=normalizeVale(db.valeAlimentacao);data.scheduled=data.scheduled.filter(x=>String(x.id)!==String(id));data.deletedScheduled=[...new Set([...data.deletedScheduled,String(id)])];db.valeAlimentacao=data;persist();
 }
 function saveValeMovement(event){
- event.preventDefault();const type=$('valeMovementType').value,value=Number($('valeMovementValue').value),desc=$('valeMovementDesc').value.trim(),date=$('valeMovementDate').value,category=(type==='Credito'||type==='Programar')?$('valeMovementCategory').value:'';
- if(!['Credito','Consumo','Programar'].includes(type)||!Number.isFinite(value)||value<=0||!desc||!date||((type==='Credito'||type==='Programar')&&!category)){alert('Confira o tipo, valor, categoria, descrição e data.');return;}
+ event.preventDefault();const type=$('valeMovementType').value,value=Number($('valeMovementValue').value),desc=$('valeMovementDesc').value.trim(),date=$('valeMovementDate').value,category=$('valeMovementCategory').value;
+ if(!['Credito','Consumo','Programar'].includes(type)||!Number.isFinite(value)||value<=0||!desc||!date||!category){alert('Confira o tipo, valor, categoria, descrição e data.');return;}
  if(type==='Programar'){
   if(date<localDate()){alert('A data da recarga programada não pode estar no passado.');return}
   const data=normalizeVale(db.valeAlimentacao);data.scheduled.push({id:makeId('vas'),value:Math.round(value*100)/100,date,desc,category,createdAt:new Date().toISOString()});db.valeAlimentacao=data;
-  if(persist()){$('valeForm').reset();$('valeMovementDate').value=localDate();$('valeMovementType').value='Credito';toggleValeCreditCategory();}
+  if(persist()){$('valeForm').reset();$('valeMovementDate').value=localDate();$('valeMovementType').value='Consumo';toggleValeCreditCategory();}
   return;
  }
  if(type==='Consumo'&&value>valeBalance()){if(!confirm('Esse consumo é maior que o saldo disponível. Deseja registrar mesmo assim?'))return;}
  const data=normalizeVale(db.valeAlimentacao);data.movements.push({id:makeId('va'),type,value:Math.round(value*100)/100,desc,date,...(category?{category}:{}),createdAt:new Date().toISOString()});db.valeAlimentacao=data;
  if(type==='Consumo')month=date.slice(0,7);
- if(persist()){$('valeForm').reset();$('valeMovementDate').value=localDate();$('valeMovementType').value='Credito';toggleValeCreditCategory();}
+ if(persist()){$('valeForm').reset();$('valeMovementDate').value=localDate();$('valeMovementType').value='Consumo';toggleValeCreditCategory();}
 }
 function deleteValeMovement(id){
  if(!confirm('Excluir esta movimentação do vale-alimentação?'))return;
@@ -982,7 +982,7 @@ function sum(list,kind,status){return list.filter(x=>(!kind||x.type===kind)&&(!s
 function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
-function openValeEntry(){showPage('valeAlimentacao');$('valeMovementType').value='Credito';toggleValeCreditCategory();const target=$('valeMovementValue');if(target){setTimeout(()=>{target.scrollIntoView({behavior:'smooth',block:'center'});target.focus({preventScroll:true})},100)}}
+function openValeEntry(){showPage('valeAlimentacao');$('valeMovementType').value='Consumo';toggleValeCreditCategory();const target=$('valeMovementValue');if(target){setTimeout(()=>{target.scrollIntoView({behavior:'smooth',block:'center'});target.focus({preventScroll:true})},100)}}
 function showPage(id){document.body.classList.toggle('investment-mode',id==='investments');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
 function categoryIcon(category,type){
@@ -1004,7 +1004,7 @@ function categoryIcon(category,type){
  const match=rules.find(([pattern])=>pattern.test(key));
  return match?match[1]:(type==='Receita'?'💰':'🧾');
 }
-function txHTML(t){let sym=t.isVale?'🥗':categoryIcon(t.category,t.type);let status=t.status==='Pago'?(t.type==='Receita'?'Recebido':'Pago'):(t.due&&t.due<localDate()?'Vencido':(t.type==='Receita'?'A receber':'A pagar'));let cls=t.status==='Pago'?'':(status==='Vencido'?'late':'pending');return `<div class="tx" onclick="${t.isVale?`openValeMovement('${t.valeId}')`:`editEntry('${t.id}')`}"><div class="symbol ${t.type==='Receita'?'in':'out'}">${sym}</div><div class="txmain"><div class="txname">${esc(t.desc)}</div><div class="txmeta">${esc(t.category)} • ${dateBR(t.date)}${t.isVale?' • Consumo do benefício':(t.type==='Despesa'&&t.classification==='Desnecessário'?' • Supérfluo':'')}${t.card?' • '+esc(t.card):''}</div>${t.type==='Despesa'&&t.reason?`<div class="txmeta">Motivo: ${esc(t.reason)}</div>`:''}</div><div class="txright"><div class="txvalue ${t.type==='Receita'?'green':'red'}">${t.type==='Receita'?'+':'−'} ${fmt(t.value)}</div><div class="status ${cls}">${status}</div></div></div>`}
+function txHTML(t){let sym=categoryIcon(t.category,t.type);let status=t.status==='Pago'?(t.type==='Receita'?'Recebido':'Pago'):(t.due&&t.due<localDate()?'Vencido':(t.type==='Receita'?'A receber':'A pagar'));let cls=t.status==='Pago'?'':(status==='Vencido'?'late':'pending');return `<div class="tx" onclick="${t.isVale?`openValeMovement('${t.valeId}')`:`editEntry('${t.id}')`}"><div class="symbol ${t.type==='Receita'?'in':'out'}">${sym}</div><div class="txmain"><div class="txname">${esc(t.desc)}</div><div class="txmeta">${esc(t.category)} • ${dateBR(t.date)}${t.isVale?' • Consumo do benefício':(t.type==='Despesa'&&t.classification==='Desnecessário'?' • Supérfluo':'')}${t.card?' • '+esc(t.card):''}</div>${t.type==='Despesa'&&t.reason?`<div class="txmeta">Motivo: ${esc(t.reason)}</div>`:''}</div><div class="txright"><div class="txvalue ${t.type==='Receita'?'green':'red'}">${t.type==='Receita'?'+':'−'} ${fmt(t.value)}</div><div class="status ${cls}">${status}</div></div></div>`}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function listHTML(items){return items.length?items.map(txHTML).join(''):'<div class="empty">Nada por aqui ainda. Toque no + para adicionar.</div>'}
 // Investimentos: CDI diário oficial BCB/SGS série 12 (% ao dia).
