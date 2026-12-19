@@ -935,6 +935,21 @@ body.dark,body.dark .app,body.dark nav{background:#17171d!important;color:#f5f5f
 body.dark .mini,body.dark .panel,body.dark .searchbox,body.dark .filters button,body.dark .drawer,body.dark .drawer button,body.dark .sheet,body.dark .invest-stat,body.dark .authbox{background:#202027!important;color:#f5f5f7!important}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
+
+/* v102 — correção global das setas dos campos de seleção */
+select,
+.field select,.quickform select,
+#quickModal select,#entryModal select,#investmentModal select,#fiiModal select{
+ background-image:none!important;
+ background-repeat:initial!important;
+ background-position:initial!important;
+ background-size:auto!important;
+ appearance:auto!important;
+ -webkit-appearance:menulist!important;
+ padding-right:11px!important;
+ color-scheme:dark;
+}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
