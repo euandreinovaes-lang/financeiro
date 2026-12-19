@@ -642,7 +642,7 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
    <button class="home-action primary-action" onclick="openQuickEntry('Despesa')"><span>−</span> Nova despesa</button>
    <button class="home-action secondary-action" onclick="openQuickEntry('Receita')"><span>＋</span> Nova receita</button>
   </div>
-  <div class="summarystrip" hidden><div class="mini"><small>Total recebido</small><strong class="green" id="received">R$ 0,00</strong></div><div class="mini"><small>Total pendente</small><strong id="toPay">R$ 0,00</strong></div></div>
+  <div class="summarystrip" hidden><div class="mini"><small>Já entrou na conta</small><strong class="green" id="received">R$ 0,00</strong></div><div class="mini"><small>Contas a pagar</small><strong id="toPay">R$ 0,00</strong></div></div>
   
   <div class="sectiontitle">Próximos lançamentos <span class="muted" onclick="showPage('statement')">Ver todos ›</span></div><div class="panel" id="upcoming"></div>
   <div class="home-invest" onclick="showPage('investments')">
@@ -667,9 +667,9 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
   <div class="sectiontitle">Seus gastos registrados</div><div class="searchbox"><span>⌕</span><input id="unnecessarySearch" placeholder="Buscar gasto desnecessário" oninput="render()"></div><div class="panel" id="unnecessaryList"></div>
  </section>
  <section id="income" class="page">
-  <div class="sectiontitle">Receitas</div><div class="summarystrip"><div class="mini"><small>Receitas do mês</small><strong class="green" id="incomeTotalPage">R$ 0,00</strong></div><div class="mini"><small>A receber</small><strong id="incomePendingPage">R$ 0,00</strong></div></div>
-  <div class="income-progress-panel"><div class="income-progress-head"><b>Receitas recebidas</b><strong id="incomeProgressLabel">0% recebido</strong></div><div class="income-progress-track"><i id="incomeProgressPaid"></i><i id="incomeProgressPending"></i></div><div class="income-progress-legend"><span><i class="income-dot paid"></i>Recebido</span><span><i class="income-dot pending"></i>Pendente</span></div></div>
-  <div class="searchbox"><span>⌕</span><input id="incomeSearch" placeholder="Buscar descrição ou categoria" oninput="render()"></div><div class="filters"><button class="active" onclick="setFilter('income','Todos',this)">Todas</button><button onclick="setFilter('income','Pago',this)">Recebidas</button><button onclick="setFilter('income','Pendente',this)">A receber</button></div><div class="panel" id="incomeList"></div>
+  <div class="sectiontitle">Receitas</div><div class="summarystrip"><div class="mini"><small>Total previsto de receitas</small><strong class="green" id="incomeTotalPage">R$ 0,00</strong></div><div class="mini"><small>Ainda falta receber</small><strong id="incomePendingPage">R$ 0,00</strong></div></div>
+  <div class="income-progress-panel"><div class="income-progress-head"><b>Receitas recebidas</b><strong id="incomeProgressLabel">0% recebido</strong></div><div class="income-progress-track"><i id="incomeProgressPaid"></i><i id="incomeProgressPending"></i></div><div class="income-progress-legend"><span><i class="income-dot paid"></i>Já recebido</span><span><i class="income-dot pending"></i>Falta receber</span></div></div>
+  <div class="searchbox"><span>⌕</span><input id="incomeSearch" placeholder="Buscar descrição ou categoria" oninput="render()"></div><div class="filters"><button class="active" onclick="setFilter('income','Todos',this)">Todas</button><button onclick="setFilter('income','Pago',this)">Já recebidas</button><button onclick="setFilter('income','Pendente',this)">Falta receber</button></div><div class="panel" id="incomeList"></div>
  </section>
  <section id="statement" class="page">
   <div class="sectiontitle">Extrato completo <span class="muted" id="statementCount"></span></div><div class="searchbox"><span>⌕</span><input id="statementSearch" placeholder="Buscar descrição, categoria..." oninput="render()"></div><div class="filters"><button class="active" onclick="setFilter('statement','Todos',this)">Todos</button><button onclick="setFilter('statement','Despesa',this)">Despesas</button><button onclick="setFilter('statement','Receita',this)">Receitas</button></div><div id="statementList" class="panel"></div>
