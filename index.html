@@ -926,6 +926,7 @@ function saveValeMovement(event){
  if(!['Credito','Consumo'].includes(type)||!Number.isFinite(value)||value<=0||!desc||!date){alert('Confira o tipo, valor, descrição e data.');return;}
  if(type==='Consumo'&&value>valeBalance()){if(!confirm('Esse consumo é maior que o saldo disponível. Deseja registrar mesmo assim?'))return;}
  const data=normalizeVale(db.valeAlimentacao);data.movements.push({id:makeId('va'),type,value:Math.round(value*100)/100,desc,date,createdAt:new Date().toISOString()});db.valeAlimentacao=data;
+ if(type==='Consumo')month=date.slice(0,7);
  if(persist()){$('valeForm').reset();$('valeMovementDate').value=localDate();$('valeMovementType').value='Credito';}
 }
 function deleteValeMovement(id){
