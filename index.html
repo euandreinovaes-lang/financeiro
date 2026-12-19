@@ -17,6 +17,9 @@ header{background:var(--green);color:white;padding:15px 18px 18px;position:relat
 .account-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .account-summary-heading span{font-size:10px;font-weight:800;letter-spacing:.45px;color:#e0f2e7}
 .account-summary-heading small{font-size:9px;color:#cce7d7}
+.account-summary-toggle{border:1px solid #ffffff45;border-radius:8px;padding:5px 8px;background:#ffffff12;color:#fff;font-size:9px;font-weight:750;white-space:nowrap}
+.account-summary-toggle:active{background:#ffffff25}
+.account-summary-details[hidden]{display:none}
 .account-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin:0}
 .account-compact>div{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 1px;border-top:1px solid #ffffff24}
 .account-compact small{font-size:10px;color:#d6ebdf;white-space:nowrap}
@@ -643,12 +646,14 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
  <div class="monthrow"><button onclick="shiftMonth(-1)">‹</button><span id="monthName">Mês</span><button onclick="shiftMonth(1)">›</button></div>
  <div class="account-summary-card" aria-label="Resumo da conta bancária">
   <div class="balance-line"><div><div class="balance-label">Saldo bancário</div><div class="balance" id="totalBalance">R$ 0,00</div><div class="balance-note">Saldo realizado • receitas recebidas menos despesas pagas.</div></div></div>
-  <div class="account-summary-heading"><span>RESUMO DO MÊS</span><small>Conta bancária</small></div>
-  <div class="account-compact" aria-label="Movimentações da conta bancária no mês">
-   <div><small>Entrou</small><b class="account-in" id="received">R$ 0,00</b></div>
-   <div><small>Saiu</small><b class="account-out" id="spentFromBank">R$ 0,00</b></div>
-   <div><small>A receber</small><b id="incomePendingSummary">R$ 0,00</b></div>
-   <div><small>A pagar</small><b id="toPay">R$ 0,00</b></div>
+  <div class="account-summary-heading"><span>RESUMO DO MÊS</span><button type="button" id="accountSummaryToggle" class="account-summary-toggle" aria-controls="accountSummaryDetails" aria-expanded="true" onclick="toggleAccountSummaryDetails()">Ocultar detalhes</button></div>
+  <div class="account-summary-details" id="accountSummaryDetails" aria-label="Movimentações da conta bancária no mês">
+   <div class="account-compact">
+    <div><small>Entrou</small><b class="account-in" id="received">R$ 0,00</b></div>
+    <div><small>Saiu</small><b class="account-out" id="spentFromBank">R$ 0,00</b></div>
+    <div><small>A receber</small><b id="incomePendingSummary">R$ 0,00</b></div>
+    <div><small>A pagar</small><b id="toPay">R$ 0,00</b></div>
+   </div>
   </div>
  </div>
  <div class="vale-header-line" role="button" tabindex="0" aria-label="Abrir vale-alimentação e adicionar valor" onclick="openValeEntry()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openValeEntry()}">
@@ -1028,6 +1033,9 @@ function renderSpendingChart(items){
 }
 function sum(list,kind,status){return list.filter(x=>(!kind||x.type===kind)&&(!status||x.status===status)).reduce((a,x)=>a+(+x.value||0),0)}
 function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
+function updateAccountSummaryToggle(){const details=$('accountSummaryDetails'),button=$('accountSummaryToggle');if(!details||!button)return;const hidden=details.hidden;button.textContent=hidden?'Mostrar detalhes':'Ocultar detalhes';button.setAttribute('aria-expanded',String(!hidden));}
+function toggleAccountSummaryDetails(){const details=$('accountSummaryDetails');if(!details)return;details.hidden=!details.hidden;try{localStorage.setItem('meu_financeiro_account_details_hidden',details.hidden?'1':'0')}catch(e){}updateAccountSummaryToggle()}
+function initAccountSummaryDetails(){const details=$('accountSummaryDetails');if(!details)return;try{details.hidden=localStorage.getItem('meu_financeiro_account_details_hidden')==='1'}catch(e){}updateAccountSummaryToggle()}
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
 function openValeEntry(){showPage('valeAlimentacao');$('valeMovementType').value='Consumo';toggleValeCreditCategory();const target=$('valeMovementValue');if(target){setTimeout(()=>{target.scrollIntoView({behavior:'smooth',block:'center'});target.focus({preventScroll:true})},100)}}
@@ -1288,6 +1296,7 @@ function exportBackup(){const data=JSON.stringify({app:'Meu Financeiro',version:
 function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.items)||!Array.isArray(data.cards))throw new Error('Formato inválido');if(!confirm('Restaurar este backup? Os dados atuais deste navegador serão substituídos.'))return;db=applyDeletions({items:data.items,cards:data.cards,budget:Number(data.budget)||0,budgetUpdatedAt:data.budgetUpdatedAt||db.budgetUpdatedAt||null,investments:Array.isArray(data.investments)?data.investments:[],fiis:Array.isArray(data.fiis)?data.fiis:(Array.isArray(db.fiis)?db.fiis:defaultFiiPortfolio()),cdi:data.cdi&&typeof data.cdi==='object'?data.cdi:db.cdi??null,_deleted:normalizeDeleted(data._deleted),customCategories:Array.isArray(data.customCategories)?data.customCategories:[],deletedCategories:Array.isArray(data.deletedCategories)?data.deletedCategories:[],categoryStatus:data.categoryStatus&&typeof data.categoryStatus==='object'?data.categoryStatus:{},valeAlimentacao:normalizeVale(data.valeAlimentacao)});if(persist())alert('Backup restaurado com sucesso.');else throw new Error('Falha ao salvar o backup restaurado')}catch(e){alert('Não foi possível restaurar: arquivo inválido ou danificado.')}finally{event.target.value=''}};reader.readAsText(file)}
 
 initTheme();
+initAccountSummaryDetails();
 render();
 initAuth();
 
