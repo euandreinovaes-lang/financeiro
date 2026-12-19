@@ -1917,7 +1917,7 @@ loadCdiCache();
 const ITAU_CDI_REFERENCE={date:'2026-12-19',balance:7556.32,source:'Saldo confirmado pelo usuário no Itaú',principalBalance:7427.21,grossBalance:7595.41,grossYield:168.20,iof:5.67,ir:33.42,netYield:129.11,accruedThroughDate:'2026-12-19',taxReference:'Tela de rendimento do Cofrinho Itaú enviada em 19/12/2026'};
 function ensureItaCdiReference(){
  const b=db.cdiBase;
- const matches=!!b&&b.source===ITAU_CDI_REFERENCE.source&&b.date===ITAU_CDI_REFERENCE.date&&Math.abs(Number(b.balance)-ITAU_CDI_REFERENCE.balance)<0.01;
+ const matches=!!b&&b.source===ITAU_CDI_REFERENCE.source&&b.date===ITAU_CDI_REFERENCE.date&&[7553.29,7556.32].some(v=>Math.abs(Number(b.balance)-v)<0.01);
  const localEvidence=!b&&(db.investments||[]).some(x=>x&&x.date==='2026-12-18'&&x.type==='Aporte'&&[7553.29,7556.32].some(v=>Math.abs(Number(x.value)-v)<0.01));
  if(!matches&&!localEvidence)return false;
  const next={...(b||{}),...ITAU_CDI_REFERENCE,updatedAt:b?.updatedAt||new Date().toISOString()};
