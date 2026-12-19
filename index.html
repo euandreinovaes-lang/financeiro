@@ -9,7 +9,7 @@
 button,input,select{font:inherit}button{cursor:pointer}
 .app{max-width:520px;min-height:100vh;margin:auto;background:var(--bg);position:relative;padding-bottom:88px;box-shadow:0 0 40px #10251a0b}
 header{background:var(--green);color:white;padding:9px 14px 10px;position:relative}
-.headrow{display:flex;align-items:center;justify-content:space-between}.iconbtn{border:0;background:transparent;color:inherit;font-size:22px;padding:5px 8px}
+.headrow{display:flex;align-items:center;justify-content:space-between}.iconbtn{border:0;background:transparent;color:inherit;font-size:22px;padding:5px 8px;border-radius:9px;box-shadow:inset 0 0 0 2px #42c879;transition:box-shadow .2s ease}.iconbtn.has-update{box-shadow:inset 0 0 0 2px #f4c542}
 .brand{font-weight:800;font-size:17px;letter-spacing:.2px}.hello{font-size:11px;color:#d4eee0;margin-top:2px}
 .monthrow{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 6px;font-weight:750}.monthrow button{border:0;background:none;color:white;font-size:21px}
 .balance-label{font-size:11px;color:#d3eadc}.balance-line{display:flex;justify-content:space-between;align-items:center;gap:10px}.balance{font-size:25px;font-weight:800;letter-spacing:-.5px}.balance-note{font-size:9px;color:#d7f0e0;margin-top:3px}.detail{font-size:11px;color:#d7f0e0}
@@ -746,7 +746,7 @@ body.expenses-mode .account-summary-toggle{grid-column:1/-1;grid-row:4;justify-s
 </div>
 <div class="app">
 <header>
- <div class="headrow"><button class="iconbtn" aria-label="Abrir menu" onclick="toggleDrawer()">☰</button><div style="text-align:center;flex:1"><div class="brand">Meu Financeiro</div><div class="hello">Organize sua vida financeira</div><div class="syncstate" id="syncState">Dados salvos neste aparelho</div></div></div>
+ <div class="headrow"><button class="iconbtn" id="menuButton" aria-label="Abrir menu" onclick="toggleDrawer()">☰</button><div style="text-align:center;flex:1"><div class="brand">Meu Financeiro</div><div class="hello">Organize sua vida financeira</div><div class="syncstate" id="syncState">Dados salvos neste aparelho</div></div></div>
  <div class="monthrow"><button onclick="shiftMonth(-1)">‹</button><span id="monthName">Mês</span><button onclick="shiftMonth(1)">›</button></div>
  <div class="invest-header-summary" id="investHeaderSummary" aria-label="Resumo dos investimentos">
   <div class="invest-header-values">
@@ -1445,8 +1445,11 @@ if('serviceWorker' in navigator){
    const hadController=!!navigator.serviceWorker.controller;
    let refreshing=false;
    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController||refreshing)return;refreshing=true;try{sessionStorage.setItem('meu_financeiro_update_notice','1');}catch(e){}window.location.reload();});
+   const setUpdateIndicator=available=>{const button=document.getElementById('menuButton');if(!button)return;button.classList.toggle('has-update',!!available);button.setAttribute('aria-label',available?'Abrir menu — atualização disponível':'Abrir menu');};
    const askToApply=worker=>{
-    if(!worker||worker.state!=='installed'||!navigator.serviceWorker.controller||document.querySelector('.modal.open'))return;
+    if(!worker||worker.state!=='installed'||!navigator.serviceWorker.controller)return;
+    setUpdateIndicator(true);
+    if(document.querySelector('.modal.open'))return;
     if(confirm('Uma nova versão do Meu Financeiro está pronta. Atualizar agora?'))worker.postMessage({type:'SKIP_WAITING'});
    };
    const checkForUpdate=()=>{reg.update().catch(()=>{});if(reg.waiting)askToApply(reg.waiting);};
