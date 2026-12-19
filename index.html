@@ -1074,6 +1074,30 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
 #expenses .spend-readonly-value small{font-size:9px;color:#a7a7b2}
 #expenses .spend-readonly-value small.paid{color:#8ed6a8}#expenses .spend-readonly-value small.pending{color:#f0c45a}#expenses .spend-readonly-value small.late{color:#ff8989}
 #expenses .spend-category-icon{background:color-mix(in srgb,var(--category-color) 19%,#24242c)}
+
+/* Barra de pesquisa do extrato — correção de alinhamento v107 */
+#statement .searchbox{
+ box-sizing:border-box;width:100%;min-width:0;min-height:54px;height:54px;
+ display:flex;align-items:center;gap:11px;padding:0 16px;margin:14px 0 16px;
+ overflow:hidden;border:1px solid #454550;border-radius:16px;
+ background:#24242c;box-shadow:none;
+}
+#statement .searchbox>span{
+ display:flex;align-items:center;justify-content:center;flex:0 0 20px;
+ width:20px;height:20px;margin:0;padding:0;border:0;background:transparent;
+ color:#d8b64d;font-size:19px;line-height:1;
+}
+#statement .searchbox>input,
+#statement .searchbox>input:focus,
+#statement .searchbox>input:active{
+ display:block;flex:1 1 auto;width:0;min-width:0;height:100%;min-height:0;
+ box-sizing:border-box;margin:0;padding:0;border:0!important;outline:0!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ color:#f4f4f6;font-size:16px;line-height:normal;
+ -webkit-appearance:none;appearance:none;
+}
+#statement .searchbox>input::placeholder{color:#92929e;opacity:1}
+#statement .searchbox:focus-within{border-color:#c9a43b;box-shadow:0 0 0 2px #c9a43b22}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
