@@ -1254,6 +1254,9 @@ body:has(.modal.open) .fab{display:none!important;visibility:hidden!important;po
 /* Botão Registrar consumo em linha própria no Vale-alimentação — v122 */
 #valeForm .vale-submit-wrap{grid-column:1/-1!important;width:100%;display:block!important;margin-top:2px}
 #valeForm #valeMovementSubmit{display:block;width:100%!important;max-width:none!important;min-height:50px!important;height:50px!important;margin:0!important;padding:10px 16px!important;font-size:15px!important;white-space:normal;box-sizing:border-box}
+
+/* Oculta o botão flutuante somente na tela Vale-alimentação — v123 */
+body.vale-mode .fab{display:none!important;visibility:hidden!important;pointer-events:none!important}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
@@ -1762,7 +1765,7 @@ function saveNavSettings(){
  applyNavPreferences();
  closeNavSettings();
 }
-function showPage(id){document.body.classList.toggle('home-mode',id==='home');document.body.classList.toggle('investment-mode',id==='investments');document.body.classList.toggle('expenses-mode',id==='expenses');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
+function showPage(id){document.body.classList.toggle('home-mode',id==='home');document.body.classList.toggle('investment-mode',id==='investments');document.body.classList.toggle('expenses-mode',id==='expenses');document.body.classList.toggle('vale-mode',id==='valeAlimentacao');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
 function categoryIcon(category,type){
  const key=String(category||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR');
