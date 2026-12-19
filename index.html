@@ -1234,6 +1234,17 @@ body:has(.modal.open) .fab{display:none!important;visibility:hidden!important;po
  box-shadow:none!important
 }
 #entryModal .entry-actions button::before,#entryModal .entry-actions button::after{display:none!important;content:none!important}
+
+/* Estado ativo dos filtros do Extrato sem corte de cor — v120 */
+#statement .filters{overflow-x:auto;overflow-y:visible;padding:2px 2px 14px;margin-left:-2px;margin-right:-2px}
+#statement .filters button{position:relative;flex:0 0 auto;box-sizing:border-box;min-height:42px;line-height:1.2;transform:none!important;box-shadow:none!important;filter:none!important;opacity:1!important;overflow:visible}
+#statement .filters button.active{
+ background:#3a3321!important;background-image:none!important;
+ color:#f2cf65!important;border:1px solid #d0a83b!important;
+ box-shadow:inset 0 0 0 1px #d0a83b30!important;
+ transform:none!important;filter:none!important
+}
+#statement .filters button.active::before,#statement .filters button.active::after{display:none!important;content:none!important}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
