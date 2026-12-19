@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#087b45"><meta name="description" content="Controle simples de receitas, despesas, cartões e investimentos."><title>Meu Financeiro</title>
+<meta name="theme-color" content="#17171d"><meta name="description" content="Controle simples de receitas, despesas, cartões e investimentos."><title>Meu Financeiro</title>
 <style>
 :root{--green:#087b45;--green2:#11965a;--mint:#e8f5ed;--bg:#f4f6f7;--card:#fff;--ink:#1c2923;--muted:#78847e;--line:#e7ece9;--red:#d45b54;--orange:#d58b25;--shadow:0 5px 20px #173b2910}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.4 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:var(--ink);padding-top:env(safe-area-inset-top)}
@@ -841,6 +841,99 @@ body.dark #fiiModal>.sheet{background:linear-gradient(145deg,#1b2520,#1b2a22);bo
 .fii-history summary{color:#f5f5f7}
 .fii-history summary:after{color:var(--finance-gold)}
 .fii-projection{color:var(--finance-gold-bright)}
+
+
+/* Identidade grafite + dourado em todo o aplicativo — v101 */
+:root{
+ --green:#d9ad35;--green2:#e2b83f;--mint:#39343a;
+ --bg:#17171d;--card:#202027;--ink:#f5f5f7;--muted:#aaaab5;
+ --line:#3b3b45;--shadow:0 8px 24px #08080d35;
+ --red:#e47770;--orange:#e2b15e
+}
+html,body,.app{background:#17171d!important;color:#f5f5f7!important}
+.app{box-shadow:0 0 40px #0004}
+header{background:linear-gradient(115deg,#202027,#17171d)!important;color:#f5f5f7!important;border-bottom:1px solid #3b3b45}
+.brand{color:#f2cf65}
+.iconbtn{box-shadow:inset 0 0 0 1.5px #8a7132}
+.iconbtn.has-update{box-shadow:inset 0 0 0 2px #e2b83f}
+.monthrow button{color:#f2cf65}
+.balance-label,.balance-note,.detail,.hello,.syncstate,.vale-separation-note{color:#c4c4cc}
+.bank-forecast,.account-compact #bankForecast{color:#f2cf65}
+.account-summary-details,.vale-header-line{border-color:#41414b}
+.account-compact small{color:#c4c4cc}
+.account-compact b,.vale-header-title,.vale-header-value{color:#f5f5f7}
+.account-compact .account-in{color:#83d6a3}.account-compact .account-out{color:#ffaaa4}
+.account-summary-toggle{color:#f2cf65}
+.quick,.quickstats .quick{background:#292930;border:1px solid #41414b;color:#f5f5f7}
+.quick span{color:#c4c4cc}
+.content{background:#17171d}
+.mini,.panel,.searchbox,.filters button,.drawer,.sheet,.authbox,.invest-stat,.invest-actions button:not(.primary),.fii-overview,.cdi-collapsible{
+ background:#202027!important;color:#f5f5f7!important;border-color:#3b3b45!important
+}
+.mini small,.muted,.txmeta,.datehead,.empty,.field label,.authbox p,.authbox label{color:#aaaab5}
+.mini strong,.sectiontitle,.txname,.txvalue,.cardline,.sheethead h3,.authbox h2{color:#f5f5f7}
+.searchbox input,.field input,.field select,.quickform input,.quickform select,.authbox input{
+ background:#111116!important;color:#f5f5f7!important;border:1px solid #41414b!important;color-scheme:dark
+}
+.searchbox input::placeholder,.field input::placeholder,.quickform input::placeholder{color:#858590}
+.field input:focus,.field select:focus,.searchbox:focus-within,.authbox input:focus{
+ border-color:#e2b83f!important;box-shadow:0 0 0 3px #e2b83f25!important
+}
+.filters button{color:#c4c4cc!important}
+.filters button.active,.navitem.active{color:#f2cf65!important}
+.filters button.active{background:#3a3321!important;border-color:#8a7132!important}
+.tx,.cardline,.invest-row,.fii-holding{border-color:#3b3b45!important}
+.tx:active,.drawer button:active{background:#302d25!important}
+.symbol{background:#39343a!important;color:#f2cf65!important}
+.symbol.out{background:#49302e!important;color:#ffaaa4!important}
+.symbol.in{background:#254432!important;color:#83d6a3!important}
+.status{color:#83d6a3}.status.pending{color:#e2b15e}.status.late{color:#ffaaa4}
+.progress{background:#3b3b45}.progress i{background:linear-gradient(90deg,#b18a28,#f2cf65)}
+.bankcard{background:linear-gradient(135deg,#292930,#17171d)!important;border:1px solid #51452a!important;box-shadow:inset 3px 0 0 #e2b83f,0 10px 24px #0004!important}
+.bankcard .muted{color:#c4c4cc}
+.fab{background:linear-gradient(135deg,#f2cf65,#c69a2d)!important;color:#201d13!important;box-shadow:0 7px 20px #e2b83f35}
+nav{background:#202027f2!important;border-top:1px solid #3b3b45!important}
+.navitem{color:#aaaab5!important}.navitem.active{color:#f2cf65!important}
+.drawerback{background:#050507b8!important}
+.drawer{box-shadow:12px 0 35px #0006!important}
+.drawer h3{color:#f2cf65!important}
+.drawer button{background:transparent!important;color:#f5f5f7!important}
+.drawer-section-label{color:#aaaab5!important}
+.modal{background:#050507c9!important}
+.sheet{background:linear-gradient(150deg,#202027,#17171d)!important;border:1px solid #3b3b45!important}
+.close{background:#292930!important;color:#e2b83f!important;border:1px solid #41414b!important}
+.submit,.primary-action,.home-action.primary-action{
+ background:linear-gradient(110deg,#d4a52d,#f2cf65)!important;color:#201d13!important;border:1px solid #f2cf65!important
+}
+.secondary-action,.home-invest-eye,.invest-row button{
+ background:#292930!important;color:#f2cf65!important;border:1px solid #41414b!important
+}
+.quicktype button{background:#292930!important;color:#c4c4cc!important;border:1px solid #41414b!important}
+.quicktype button.active{background:#3a3321!important;color:#f2cf65!important;border-color:#a88732!important}
+.danger{background:#482927!important;border-color:#75413d!important;color:#ffb2aa!important}
+.authback{background:#050507ed!important}
+.authbox h2,.authswitch{color:#f2cf65!important}
+.authbox input{background:#111116!important;color:#f5f5f7!important}
+.home-invest{background:linear-gradient(120deg,#292930,#202027)!important;border-color:#41414b!important}
+.home-invest b,.home-invest-icon{color:#f2cf65!important}
+.home-invest-icon{background:#3a3321!important}
+.invest-hero{background:linear-gradient(135deg,#292930,#17171d)!important;border:1px solid #51452a!important;box-shadow:inset 3px 0 0 #e2b83f!important}
+.invest-hero strong,.forecast-item b,.fii-mini-grid b,.fii-projection{color:#f2cf65!important}
+.invest-hero small,.invest-stat small,.cdi-note,.fii-footnote{color:#c4c4cc!important}
+.invest-stat,.forecast-item,.fii-mini-grid>div{background:#292930!important;border-color:#41414b!important}
+.invest-actions button.primary,.fii-actions button.primary{background:linear-gradient(110deg,#d4a52d,#f2cf65)!important;color:#201d13!important;border-color:#f2cf65!important}
+.invest-actions button:not(.primary),.fii-actions button:not(.primary){background:#292930!important;color:#f2cf65!important;border-color:#41414b!important}
+.fii-symbol{background:#3a3321!important;color:#f2cf65!important}
+.fii-total,.fii-holding-main b,.fii-holding-value b{color:#f5f5f7!important}
+.fii-kicker,.fii-mini-grid small,.fii-holding-main small,.fii-holding-value small{color:#aaaab5!important}
+.cdi-collapsible>summary,.fii-history summary{color:#f5f5f7!important}
+.cdi-collapsible>summary small{color:#aaaab5!important}
+.cdi-summary-value,.cdi-collapsible>summary:after,.fii-history summary:after{color:#f2cf65!important}
+.theme-choice{background:#292930!important;color:#f5f5f7!important;border-color:#41414b!important}
+.theme-choice span:last-child{color:#f2cf65!important}
+body.dark,body.dark .app,body.dark nav{background:#17171d!important;color:#f5f5f7!important}
+body.dark .mini,body.dark .panel,body.dark .searchbox,body.dark .filters button,body.dark .drawer,body.dark .drawer button,body.dark .sheet,body.dark .invest-stat,body.dark .authbox{background:#202027!important;color:#f5f5f7!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 </style></head>
 <body class="home-mode">
