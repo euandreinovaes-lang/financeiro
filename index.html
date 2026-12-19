@@ -1260,7 +1260,7 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
  <button onclick="openNavSettings()">☷ &nbsp; Editar abas fixas</button>
  
  <button onclick="goDrawer('unnecessary')">! &nbsp; Gastos desnecessários</button>
- <button class="theme-choice" id="themeToggle" onclick="toggleTheme()"><span>◐ &nbsp; Tema escuro</span><span id="themeState">Desativado</span></button>
+ 
  <button onclick="exportBackup();toggleDrawer()">⇩ &nbsp; Exportar backup</button>
  <button onclick="document.getElementById('importFile').click();toggleDrawer()">⇧ &nbsp; Restaurar backup</button>
  <button id="connectAccountBtn" onclick="openAuthPanel();toggleDrawer()" style="margin-top:8px">↗ &nbsp; Conectar conta para sincronizar</button>
@@ -1794,25 +1794,6 @@ function applyInvestmentsVisibility(){
 }
 function toggleInvestmentsVisibility(){investmentsValuesVisible=!investmentsValuesVisible;applyInvestmentsVisibility();}
 
-const THEME_KEY='financeiro_theme';
-function applyTheme(theme){
-  const dark=theme==='dark';
-  document.body.classList.toggle('dark',dark);
-  const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',dark?'#101714':'#087b45');
-  const state=$('themeState'),label=$('themeToggle');
-  if(state)state.textContent=dark?'Ativado':'Desativado';
-  if(label){const first=label.querySelector('span');if(first)first.textContent=dark?'☀  Tema claro':'◐  Tema escuro';}
-}
-function toggleTheme(){
-  const next=document.body.classList.contains('dark')?'light':'dark';
-  try{localStorage.setItem(THEME_KEY,next);}catch(e){}
-  applyTheme(next);
-}
-function initTheme(){
-  let saved='light';try{saved=localStorage.getItem(THEME_KEY)||'light';}catch(e){}
-  applyTheme(saved);
-}
 
 function render(){let arr=monthItems(),valeExpenses=monthValeExpenses(),allExpenses=[...arr,...valeExpenses],inc=sum(arr,'Receita'),exp=sum(allExpenses,'Despesa'),received=sum(arr,'Receita','Pago');renderValeAlimentacao();$('monthName').textContent=new Date(month+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('totalBalance').textContent=fmt(bankRealizedBalance());$('bankForecast').textContent=fmt(bankProjectedBalance());$('valeHeaderSpent').textContent=fmt(sum(valeExpenses,'Despesa'));$('headIncome').textContent=fmt(inc);$('headExpense').textContent=fmt(exp);$('received').textContent=fmt(received);const paidBankExpenses=sum(arr,'Despesa','Pago'),pendingIncome=db.items.filter(x=>x.type==='Receita'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0),pendingExpenses=db.items.filter(x=>x.type==='Despesa'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0);$('spentFromBank').textContent=fmt(paidBankExpenses);$('incomePendingSummary').textContent=fmt(pendingIncome);$('toPay').textContent=fmt(pendingExpenses);
 renderSpendingChart(allExpenses);let homeInv=cdiCalc();const hasHomeInvestment=investmentMovements().length>0;setHomeInvestmentValue($('homeInvestGross'),hasHomeInvestment?fmt(homeInv.gross)+' estimados ›':'Adicionar primeiro aporte ›',hasHomeInvestment);setHomeInvestmentValue($('homeInvestNet'),hasHomeInvestment?'Aplicado líquido: '+fmt(homeInv.net):'Veja seus investimentos e rendimento',hasHomeInvestment);
@@ -1864,7 +1845,7 @@ function deleteCurrentEntry(){const id=$('entryId').value;if(!id)return;if(confi
 function exportBackup(){const data=JSON.stringify({app:'Meu Financeiro',version:2,exportedAt:new Date().toISOString(),...db},null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup-meu-financeiro-'+localDate()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.items)||!Array.isArray(data.cards))throw new Error('Formato inválido');if(!confirm('Restaurar este backup? Os dados atuais deste navegador serão substituídos.'))return;db=applyDeletions({items:data.items,cards:data.cards,budget:Number(data.budget)||0,budgetUpdatedAt:data.budgetUpdatedAt||db.budgetUpdatedAt||null,investments:Array.isArray(data.investments)?data.investments:[],fiis:Array.isArray(data.fiis)?data.fiis:(Array.isArray(db.fiis)?db.fiis:defaultFiiPortfolio()),cdi:data.cdi&&typeof data.cdi==='object'?data.cdi:db.cdi??null,_deleted:normalizeDeleted(data._deleted),customCategories:Array.isArray(data.customCategories)?data.customCategories:[],deletedCategories:Array.isArray(data.deletedCategories)?data.deletedCategories:[],categoryStatus:data.categoryStatus&&typeof data.categoryStatus==='object'?data.categoryStatus:{},valeAlimentacao:normalizeVale(data.valeAlimentacao)});if(persist())alert('Backup restaurado com sucesso.');else throw new Error('Falha ao salvar o backup restaurado')}catch(e){alert('Não foi possível restaurar: arquivo inválido ou danificado.')}finally{event.target.value=''}};reader.readAsText(file)}
 
-initTheme();
+
 applyNavPreferences();
 document.body.classList.add('home-mode');
 applyHomeInvestmentVisibility();
