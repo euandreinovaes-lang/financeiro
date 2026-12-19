@@ -2342,4 +2342,19 @@ window.addEventListener('online',()=>{if(currentUser&&localStorage.getItem(STORE
 
 // Confirma na tela quando uma nova versão termina de ser aplicada.
 try{if(sessionStorage.getItem('meu_financeiro_update_notice')==='1'){sessionStorage.removeItem('meu_financeiro_update_notice');const notice=document.createElement('div');notice.className='app-update-notice';notice.setAttribute('role','status');notice.innerHTML='<span>✓</span><div>Aplicativo atualizado com sucesso!<small style="display:block;font-weight:500;opacity:.9;margin-top:2px">Você já está usando a versão mais recente.</small></div>';document.body.appendChild(notice);setTimeout(()=>notice.remove(),5000);}}catch(e){console.warn('Não foi possível exibir a confirmação da atualização:',e)}
-</script></body></html>
+</script>
+<script>
+/* v158 — bloqueio global do zoom por toque duplo no iOS */
+(()=>{
+ let lastTouchEnd=0;
+ document.addEventListener('touchend',event=>{
+  const now=Date.now();
+  if(now-lastTouchEnd<=350){
+   event.preventDefault();
+  }
+  lastTouchEnd=now;
+ },{capture:true,passive:false});
+})();
+</script>
+
+</body></html>
