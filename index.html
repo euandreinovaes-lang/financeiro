@@ -64,7 +64,7 @@ header{background:var(--green);color:white;padding:9px 14px 10px;position:relati
 .home-mode .fab,.investment-mode .fab{display:none}.fab{position:fixed;z-index:6;bottom:calc(82px + env(safe-area-inset-bottom));right:max(18px,calc((100vw - 480px)/2));width:54px;height:54px;border-radius:50%;border:0;background:var(--green2);color:white;font-size:30px;box-shadow:0 5px 15px #087b4544}
 nav{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:7px 4px calc(7px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .navinner{width:min(520px,100%);display:flex;justify-content:space-around;gap:1px}.navitem{border:0;background:none;color:#8a958e;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1;padding:3px 1px;font-weight:650}
-.drawerback{display:none;position:fixed;inset:0;background:#071a1077;z-index:8}.drawerback.open{display:block}.drawer{position:absolute;top:0;bottom:0;left:0;width:min(82vw,310px);background:white;padding:22px 16px;box-shadow:12px 0 35px #0002}.drawer h3{margin:8px 8px 20px;color:var(--green)}.drawer button{display:flex;width:100%;padding:14px 10px;border:0;border-radius:10px;background:white;text-align:left;color:var(--ink);font-weight:700}.drawer button:active{background:var(--mint)}.navitem .ico{font-size:19px;line-height:22px}.navitem.active{color:var(--green)}
+.drawerback{display:none;position:fixed;inset:0;background:#071a1077;z-index:8}.drawerback.open{display:block}.drawer{position:absolute;top:0;bottom:0;left:0;width:min(82vw,310px);background:white;padding:22px 16px;box-shadow:12px 0 35px #0002}.drawer h3{margin:8px 8px 20px;color:var(--green)}.drawer-section-label{font-size:10px;font-weight:800;color:var(--muted);padding:4px 10px 2px;text-transform:uppercase;letter-spacing:.4px}.drawer button{display:flex;width:100%;padding:14px 10px;border:0;border-radius:10px;background:white;text-align:left;color:var(--ink);font-weight:700}.drawer button:active{background:var(--mint)}.navitem .ico{font-size:19px;line-height:22px}.navitem.active{color:var(--green)}
 .modal{display:none;position:fixed;inset:0;background:#071a10a8;z-index:10;align-items:flex-end;justify-content:center;padding:10px}.modal.open{display:flex}.sheet{width:min(520px,100%);max-height:92vh;overflow:auto;background:white;border-radius:22px 22px 14px 14px;padding:18px}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.sheethead h3{margin:0;font-size:16px}.close{border:0;border-radius:50%;width:32px;height:32px;background:#f0f3f1;font-size:20px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;color:var(--muted);font-weight:700;margin:0 0 5px 2px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;outline:none}.submit{width:100%;border:0;background:var(--green);color:white;border-radius:12px;padding:14px;font-weight:800;margin-top:5px}.syncstate{font-size:9px;color:#d9eee1;margin-top:3px;max-width:230px}
 @media(max-width:380px){.balance{font-size:22px}.content{padding:12px 10px}.navitem{font-size:8px}}
@@ -888,7 +888,9 @@ body.expenses-mode .account-summary-toggle{grid-column:1/-1;grid-row:4;justify-s
  </div></div>
 <div class="drawerback" id="drawerBack" onclick="if(event.target===this)toggleDrawer()"><div class="drawer">
  <h3>Meu Financeiro</h3>
+ <div id="drawerHiddenTabs"></div>
  <button onclick="openNavSettings()">☷ &nbsp; Editar abas fixas</button>
+ <button id="appUpdateMenuBtn" onclick="handleAppUpdateMenu()" style="border:1px solid #42c879;margin:4px 0 10px">↻ &nbsp; Verificar atualização</button>
  <button onclick="goDrawer('unnecessary')">! &nbsp; Gastos desnecessários</button>
  <button class="theme-choice" id="themeToggle" onclick="toggleTheme()"><span>◐ &nbsp; Tema escuro</span><span id="themeState">Desativado</span></button>
  <button onclick="exportBackup();toggleDrawer()">⇩ &nbsp; Exportar backup</button>
@@ -1194,12 +1196,26 @@ function readNavPreferences(){
  try{const saved=JSON.parse(localStorage.getItem(NAV_PREF_KEY)||'{}');return {...DEFAULT_NAV_PREFS,...saved};}
  catch(e){return {...DEFAULT_NAV_PREFS};}
 }
+function renderDrawerTabs(){
+ const host=$('drawerHiddenTabs');if(!host)return;
+ const prefs=readNavPreferences();
+ const tabs=[['expenses','Gastos','▤'],['statement','Extrato','↔'],['investments','Investimentos','◈']];
+ const hidden=tabs.filter(([key])=>!prefs[key]);
+ host.innerHTML=hidden.length?'<div class="drawer-section-label">Abas fora da barra inferior</div>'+hidden.map(([key,label,ico])=>'<button type="button" onclick="restoreNavTab(\''+key+'\')">'+ico+' &nbsp; '+label+' <small style="margin-left:auto;color:var(--green)">Adicionar à barra ＋</small></button>').join(''):'';
+}
+function restoreNavTab(key){
+ const prefs=readNavPreferences();if(!(key in prefs))return;
+ prefs[key]=true;
+ try{localStorage.setItem(NAV_PREF_KEY,JSON.stringify(prefs));}catch(e){alert('Não foi possível salvar a preferência neste aparelho.');return;}
+ applyNavPreferences();toggleDrawer();showPage(key);
+}
 function applyNavPreferences(){
  const prefs=readNavPreferences();
- Object.entries(prefs).forEach(([key,visible])=>{
+ Object.keys(DEFAULT_NAV_PREFS).forEach(key=>{
   const button=document.querySelector('.navitem[data-page="'+key+'"]');
-  if(button)button.style.display=visible?'':'none';
+  if(button)button.style.display=prefs[key]?'':'none';
  });
+ renderDrawerTabs();
  const active=document.querySelector('.navitem.active');
  if(active&&active.style.display==='none')showPage('home');
 }
@@ -1523,26 +1539,32 @@ initAccountSummaryDetails();
 render();
 initAuth();
 
-// Atualização automática do aplicativo publicado (PWA).
+// Atualização automática e opção manual no menu.
+let appUpdateRegistration=null,appWaitingWorker=null;
+function paintAppUpdateState(available,checking=false){
+ const menu=document.getElementById('appUpdateMenuBtn'),menuIcon=document.getElementById('menuButton');
+ if(menu){menu.textContent=available?'⬆  Atualização disponível — atualizar':'↻  '+(checking?'Verificando atualização…':'Verificar atualização');menu.style.borderColor=available?'#e0aa24':'#42c879';menu.style.background=available?'#fff8e5':'';menu.style.color=available?'#8a5a00':'';}
+ if(menuIcon){menuIcon.classList.toggle('has-update',!!available);menuIcon.setAttribute('aria-label',available?'Abrir menu — atualização disponível':'Abrir menu');}
+}
+async function handleAppUpdateMenu(){
+ if(appWaitingWorker){if(confirm('Uma nova versão do Meu Financeiro está pronta. Atualizar agora?'))appWaitingWorker.postMessage({type:'SKIP_WAITING'});return;}
+ if(!appUpdateRegistration){paintAppUpdateState(false,true);alert('Não foi possível acessar o serviço de atualização agora. Tente novamente em instantes.');paintAppUpdateState(false);return;}
+ paintAppUpdateState(false,true);
+ try{await appUpdateRegistration.update();if(appUpdateRegistration.waiting){appWaitingWorker=appUpdateRegistration.waiting;paintAppUpdateState(true);return;}paintAppUpdateState(false);alert('Você já está usando a versão mais recente.');}
+ catch(e){paintAppUpdateState(false);alert('Não foi possível verificar atualizações. Confira sua conexão e tente novamente.');}
+}
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-   const hadController=!!navigator.serviceWorker.controller;
-   let refreshing=false;
+   appUpdateRegistration=reg;
+   const hadController=!!navigator.serviceWorker.controller;let refreshing=false;
    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadController||refreshing)return;refreshing=true;try{sessionStorage.setItem('meu_financeiro_update_notice','1');}catch(e){}window.location.reload();});
-   const setUpdateIndicator=available=>{const button=document.getElementById('menuButton');if(!button)return;button.classList.toggle('has-update',!!available);button.setAttribute('aria-label',available?'Abrir menu — atualização disponível':'Abrir menu');};
-   const askToApply=worker=>{
-    if(!worker||worker.state!=='installed'||!navigator.serviceWorker.controller)return;
-    setUpdateIndicator(true);
-    if(document.querySelector('.modal.open'))return;
-    if(confirm('Uma nova versão do Meu Financeiro está pronta. Atualizar agora?'))worker.postMessage({type:'SKIP_WAITING'});
-   };
-   const checkForUpdate=()=>{reg.update().catch(()=>{});if(reg.waiting)askToApply(reg.waiting);};
-   if(reg.waiting)askToApply(reg.waiting);
-   reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>askToApply(worker));});
-   checkForUpdate();
-   setInterval(checkForUpdate,5*60*1000);
-   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate();});
+   const adoptWaiting=()=>{if(reg.waiting&&navigator.serviceWorker.controller){appWaitingWorker=reg.waiting;paintAppUpdateState(true);}else paintAppUpdateState(false);};
+   reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(worker)worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller){appWaitingWorker=worker;paintAppUpdateState(true);}});});
+   adoptWaiting();
+   const check=()=>{reg.update().then(adoptWaiting).catch(()=>{});};
+   check();setInterval(check,5*60*1000);
+   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
   }).catch(err=>console.warn('Atualização automática indisponível:',err));
  });
 }
