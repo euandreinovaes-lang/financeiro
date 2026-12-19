@@ -1013,6 +1013,54 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
  .summarystrip .mini{padding:10px!important}
 }
 
+
+/* v105 — gastos com gráfico circular interativo */
+#expenses{padding-top:4px}
+#expenses .spending-chart{padding:17px 14px 14px!important;border:1px solid #454550!important;border-radius:20px!important;background:linear-gradient(150deg,#25252e 0%,#1b1b23 100%)!important;box-shadow:0 12px 28px #0003!important;overflow:hidden}
+.spend-modern-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.spend-modern-kicker{font-size:9px;letter-spacing:1.5px;font-weight:850;color:#d8b44b}
+.spend-modern-head h2{font-size:21px;line-height:1.15;margin:4px 0;color:#f6f6f8;letter-spacing:-.5px}
+.spend-modern-head p{font-size:10px;color:#a8a8b3;margin:4px 0 0}
+.spend-add-btn{border:1px solid #8d7332!important;background:#3b3321!important;color:#f5cf62!important;border-radius:12px!important;padding:10px 12px!important;font-size:11px!important;font-weight:850!important;white-space:nowrap}
+.spend-modern-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,.8fr);align-items:center;gap:8px;padding:8px 0 15px;border-bottom:1px solid #3b3b45}
+.spend-donut-wrap{position:relative;width:100%;max-width:218px;aspect-ratio:1;margin:auto;display:grid;place-items:center}
+.spend-donut{width:100%;height:100%;overflow:visible}
+.spend-ring-segment{cursor:pointer;transition:stroke-width .2s,opacity .2s;outline:none}
+.spend-ring-segment:hover,.spend-ring-segment:focus{stroke-width:27;filter:brightness(1.15)}
+.spend-ring-segment.is-selected{stroke-width:27;filter:drop-shadow(0 0 5px #ffffff35)}
+.spend-donut-center{position:absolute;inset:29%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;overflow:hidden}
+.spend-donut-center span{font-size:8px;line-height:1.3;color:#b7b7c1;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spend-donut-center strong{font-size:clamp(14px,4.3vw,19px);line-height:1.25;color:#fff;font-weight:900;letter-spacing:-.5px;white-space:nowrap}
+.spend-donut-center small{font-size:8px;color:#aaaab5;margin-top:3px}
+.spend-status-summary{display:flex;flex-direction:column;gap:12px;min-width:0}
+.spend-status-summary>div{display:grid;grid-template-columns:9px 1fr;align-items:center;gap:6px}
+.spend-status-summary>div b{grid-column:2;font-size:11px;color:#f2f2f5;overflow-wrap:anywhere}
+.spend-status-summary>div span{font-size:10px;color:#b6b6c0}
+.spend-status-dot{width:8px;height:8px;border-radius:50%;grid-row:span 2}
+.spend-status-dot.paid{background:#a4a4ae}.spend-status-dot.pending{background:#e7bc43}
+.spend-clear-filter{margin-top:2px;padding:8px 6px;border-radius:9px;border:1px solid #4b4b56;background:#292932;color:#d8b44b;font-size:9px;font-weight:800}
+.spend-clear-filter:disabled{opacity:.38}
+.spend-category-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:15px 1px 7px}
+.spend-category-head b{font-size:12px;color:#f3f3f6}.spend-category-head span{font-size:9px;color:#9c9ca7}
+.spend-category-list{display:flex;flex-direction:column}
+.spend-category-row{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto 10px;align-items:center;gap:9px;padding:10px 3px;border:0;border-bottom:1px solid #363640;background:transparent;color:#f4f4f6;text-align:left;cursor:pointer;border-radius:10px}
+.spend-category-row.selected{background:#ffffff0b}
+.spend-category-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--category-color) 17%,#24242c);font-size:15px}
+.spend-category-info{display:flex;flex-direction:column;min-width:0;gap:3px}
+.spend-category-info b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spend-category-info small{font-size:8px;color:#a7a7b2}
+.spend-category-info i{height:3px;background:#383842;border-radius:5px;overflow:hidden;margin-top:2px}
+.spend-category-info i em{display:block;height:100%;border-radius:5px}
+.spend-category-row>strong{font-size:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.spend-category-chevron{font-size:17px;color:#888894}
+.spend-modern-foot{display:flex;justify-content:space-between;gap:8px;margin-top:12px;color:#a8a8b2;font-size:9px}
+.spend-modern-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 8px 15px}
+.spend-empty-ring{width:64px;height:64px;border:8px solid #41414d;border-right-color:#e2b83f;border-radius:50%;display:grid;place-items:center;color:#e2b83f;font-size:23px}
+.spend-modern-empty b{font-size:12px;color:#f4f4f6}.spend-modern-empty span{font-size:10px;color:#aaaab5;max-width:230px;line-height:1.5}
+.spend-modern-empty button{margin-top:5px;border:1px solid #8d7332;background:#3b3321;color:#f5cf62;border-radius:11px;padding:10px 14px;font-weight:800;font-size:11px}
+#expenses .spend-detail{margin-top:12px;padding:13px!important;border:1px solid #454550!important;border-radius:15px!important;background:#22222a!important}
+@media(max-width:360px){#expenses .spending-chart{padding:14px 10px!important}.spend-modern-overview{grid-template-columns:minmax(0,1fr) 108px;gap:4px}.spend-category-row{gap:6px;grid-template-columns:30px minmax(0,1fr) auto 8px}.spend-category-icon{width:29px;height:29px}}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
@@ -1427,18 +1475,24 @@ function deleteValeMovement(id){
 }
 function renderSpendingChart(items){
  const expenses=items.filter(x=>x.type==='Despesa'),groupOf=x=>x.isVale?'Vale-alimentação':(x.category||'Outros'),totals=new Map();
- expenses.forEach(x=>{const cat=groupOf(x),entry=totals.get(cat)||{total:0,paid:0,pending:0},value=Number(x.value)||0;entry.total+=value;if(x.status==='Pendente')entry.pending+=value;else entry.paid+=value;totals.set(cat,entry)});
+ expenses.forEach(x=>{const cat=groupOf(x),entry=totals.get(cat)||{total:0,paid:0,pending:0,count:0},value=Number(x.value)||0;entry.total+=value;entry.count++;if(x.status==='Pendente')entry.pending+=value;else entry.paid+=value;totals.set(cat,entry)});
  const ranked=[...totals.entries()].sort((a,b)=>b[1].total-a[1].total),chart=$('spendingChart'),detail=$('spendingDetail');if(!chart||!detail)return;
  const total=expenses.reduce((n,x)=>n+(Number(x.value)||0),0),paid=expenses.reduce((n,x)=>n+(x.status==='Pendente'?0:(Number(x.value)||0)),0),pending=total-paid;
- if(!ranked.length){chart.innerHTML='<div class="spend-head"><div><div class="spend-kicker">GASTOS DO MÊS</div><div class="spend-grand-total">'+fmt(0)+'</div></div></div><div class="spend-empty">Nenhuma despesa registrada neste mês.</div>';detail.innerHTML='<div class="spend-hint">Adicione uma despesa para acompanhar seus gastos por categoria.</div>';detail.hidden=false;return}
+ const colors=['#f3c644','#42c7df','#a58af4','#f28b70','#63c99b','#e77ab7','#80a9ee','#d6a66b','#91b7a7','#b0a0ce'];
+ if(!ranked.length){chart.innerHTML='<div class="spend-modern-head"><div><span class="spend-modern-kicker">CONTROLE DE GASTOS</span><h2>Seus gastos</h2><p>Nenhuma despesa neste mês.</p></div></div><div class="spend-modern-empty"><div class="spend-empty-ring">＋</div><b>Comece a acompanhar seus gastos</b><span>Quando registrar despesas, o gráfico por categoria aparecerá aqui.</span><button type="button" onclick="openQuickEntry(\'Despesa\')">＋ Nova despesa</button></div>';detail.innerHTML='';detail.hidden=true;return}
  if(selectedSpendCategory&&!totals.has(selectedSpendCategory))selectedSpendCategory=null;
- const max=ranked[0][1].total||1;
- chart.innerHTML='<div class="spend-head"><div><div class="spend-kicker">GASTOS DO MÊS</div><div class="spend-grand-total">'+fmt(total)+'</div></div><div class="spend-count">'+expenses.length+' '+(expenses.length===1?'lançamento':'lançamentos')+'</div></div><div class="spend-legend"><span><i class="spend-dot spend-dot-paid"></i>Pago <b>'+fmt(paid)+'</b></span><span><i class="spend-dot spend-dot-pending"></i>Pendente <b>'+fmt(pending)+'</b></span></div><div class="spend-bars">'+ranked.map(([cat,v],i)=>{const height=Math.max(5,v.total/max*142);return `<button style="--delay:${i*65}ms" class="spend-col ${cat===selectedSpendCategory?'selected':''}" onclick="selectSpendCategory('${esc(cat).replace(/\\'/g,'&#39;')}')" aria-pressed="${cat===selectedSpendCategory}" title="${esc(cat)}: ${fmt(v.total)}"><span class="spend-total">${fmt(v.total)}</span><span class="spend-stack"><span class="spend-fill" style="height:${height}px"></span></span><span class="spend-label">${esc(cat)}</span></button>`}).join('')+'</div><div class="spend-tap-hint">Toque em uma categoria para ver os lançamentos</div>';
+ const circumference=2*Math.PI*72;let offset=0;
+ const rings=ranked.map(([cat,v],i)=>{const length=total?circumference*v.total/total:0,segment={cat,color:colors[i%colors.length],length,offset};offset+=length;return segment});
+ const ringSvg=rings.map(seg=>'<circle class="spend-ring-segment '+(seg.cat===selectedSpendCategory?'is-selected':'')+'" data-category="'+encodeURIComponent(seg.cat)+'" cx="100" cy="100" r="72" fill="none" stroke="'+seg.color+'" stroke-width="'+(seg.cat===selectedSpendCategory?25:21)+'" stroke-linecap="butt" stroke-dasharray="'+seg.length+' '+(circumference-seg.length)+'" stroke-dashoffset="'+(-seg.offset)+'" transform="rotate(-90 100 100)" tabindex="0" role="button" aria-label="'+esc(seg.cat)+': '+fmt(totals.get(seg.cat).total)+'" onclick="selectSpendCategoryEncoded(this.dataset.category)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();selectSpendCategoryEncoded(this.dataset.category)}"></circle>').join('');
+ const active=selectedSpendCategory?totals.get(selectedSpendCategory):null;
+ chart.innerHTML='<div class="spend-modern-head"><div><span class="spend-modern-kicker">CONTROLE DE GASTOS</span><h2>Seus gastos</h2><p>'+expenses.length+' '+(expenses.length===1?'lançamento registrado':'lançamentos registrados')+'</p></div><button type="button" class="spend-add-btn" onclick="openQuickEntry(\'Despesa\')">＋ Despesa</button></div><div class="spend-modern-overview"><div class="spend-donut-wrap"><svg class="spend-donut" viewBox="0 0 200 200" role="group" aria-label="Gráfico circular de gastos por categoria"><circle cx="100" cy="100" r="72" fill="none" stroke="#34343e" stroke-width="21"></circle>'+ringSvg+'</svg><div class="spend-donut-center"><span>'+(active?esc(selectedSpendCategory):'TOTAL DO MÊS')+'</span><strong>'+(active?fmt(active.total):fmt(total))+'</strong><small>'+(active?Math.round(active.total/total*100)+'% dos gastos':'em despesas')+'</small></div></div><div class="spend-status-summary"><div><i class="spend-status-dot paid"></i><span>Pago</span><b>'+fmt(paid)+'</b></div><div><i class="spend-status-dot pending"></i><span>Pendente</span><b>'+fmt(pending)+'</b></div><button type="button" class="spend-clear-filter" onclick="selectSpendCategory(null)" '+(!selectedSpendCategory?'disabled':'')+'>Ver total de gastos</button></div></div><div class="spend-category-head"><b>Gastos por categoria</b><span>Toque para detalhar</span></div><div class="spend-category-list">'+ranked.map(([cat,v],i)=>'<button type="button" class="spend-category-row '+(cat===selectedSpendCategory?'selected':'')+'" onclick="selectSpendCategoryEncoded(\''+encodeURIComponent(cat)+'\')" aria-pressed="'+(cat===selectedSpendCategory)+'"><span class="spend-category-icon" style="--category-color:'+colors[i%colors.length]+'">'+categoryIcon(cat,'Despesa')+'</span><span class="spend-category-info"><b>'+esc(cat)+'</b><small>'+v.count+' '+(v.count===1?'lançamento':'lançamentos')+' · '+Math.round(v.total/total*100)+'%</small><i><em style="width:'+(v.total/total*100)+'%;background:'+colors[i%colors.length]+'"></em></i></span><strong>'+fmt(v.total)+'</strong><span class="spend-category-chevron">›</span></button>').join('')+'</div><div class="spend-modern-foot"><span>Pago: '+fmt(paid)+'</span><span>Pendente: '+fmt(pending)+'</span></div>';
  if(!selectedSpendCategory){detail.innerHTML='';detail.hidden=true;return}
  const chosen=expenses.filter(x=>groupOf(x)===selectedSpendCategory).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),v=totals.get(selectedSpendCategory);detail.hidden=false;
- if(selectedSpendCategory==='Vale-alimentação'){detail.innerHTML=`<div class="spend-detail-title">Vale-alimentação <strong>${fmt(v.total)}</strong></div><div class="spend-hint">Consumos separados por categoria informada no Vale. Toque em um lançamento para abrir a movimentação original.</div>${chosen.map(x=>txHTML({...x,desc:x.category||'Consumo do Vale',category:x.category||'Alimentação'})).join('')}`}
- else{detail.innerHTML=`<div class="spend-detail-title">${esc(selectedSpendCategory)} <strong>${fmt(v.total)}</strong></div><div class="spend-hint">Pago: ${fmt(v.paid)} · Pendente: ${fmt(v.pending)} · ${chosen.length} lançamento(s). Toque em um item para editar.</div>${chosen.map(txHTML).join('')}`}
+ if(selectedSpendCategory==='Vale-alimentação'){detail.innerHTML='<div class="spend-detail-title">Vale-alimentação <strong>'+fmt(v.total)+'</strong></div><div class="spend-hint">Consumos separados por categoria informada no Vale. Toque em um lançamento para abrir a movimentação original.</div>'+chosen.map(x=>txHTML({...x,desc:x.category||'Consumo do Vale',category:x.category||'Alimentação'})).join('')}
+ else{detail.innerHTML='<div class="spend-detail-title">'+esc(selectedSpendCategory)+' <strong>'+fmt(v.total)+'</strong></div><div class="spend-hint">Pago: '+fmt(v.paid)+' · Pendente: '+fmt(v.pending)+' · '+chosen.length+' lançamento(s). Toque em um item para editar.</div>'+chosen.map(txHTML).join('')}
 }
+function selectSpendCategoryEncoded(value){selectSpendCategory(value?decodeURIComponent(value):null)}
+
 function sum(list,kind,status){return list.filter(x=>(!kind||x.type===kind)&&(!status||x.status===status)).reduce((a,x)=>a+(+x.value||0),0)}
 function shiftMonth(n){let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+n);month=monthKey(d);render()}
 function updateAccountSummaryToggle(){const details=[$('accountSummaryDetails'),$('valeSummaryDetails')].filter(Boolean),button=$('accountSummaryToggle');if(!button||!details.length)return;const hidden=details.every(el=>el.hidden);button.textContent=hidden?'Mostrar detalhes':'Ocultar detalhes';button.setAttribute('aria-expanded',String(!hidden));}
