@@ -668,8 +668,8 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
   <div class="account-summary-details" id="accountSummaryDetails" aria-label="Detalhes da conta bancária">
    <div class="account-summary-section" aria-label="Movimentações bancárias do mês">
     <div class="account-compact">
-     <div><small>Entrou</small><b class="account-in" id="received">R$ 0,00</b></div>
-     <div><small>Saiu</small><b class="account-out" id="spentFromBank">R$ 0,00</b></div>
+     <div><small>Entrou no mês</small><b class="account-in" id="received">R$ 0,00</b></div>
+     <div><small>Saiu no mês</small><b class="account-out" id="spentFromBank">R$ 0,00</b></div>
      <div><small>A receber</small><b id="incomePendingSummary">R$ 0,00</b></div>
      <div><small>A pagar</small><b id="toPay">R$ 0,00</b></div>
      <div><small>Previsão de fechamento</small><b class="account-in" id="bankForecast">R$ 0,00</b></div>
@@ -678,7 +678,7 @@ body.dark #entryModal .field input,body.dark #entryModal .field select{backgroun
   </div>
   <div class="account-summary-details" id="valeSummaryDetails" aria-label="Detalhes do vale-alimentação">
    <div class="account-compact">
-    <div><small>Quanto saiu</small><b class="account-out" id="valeHeaderSpent">R$ 0,00</b></div>
+    <div><small>Consumido no mês</small><b class="account-out" id="valeHeaderSpent">R$ 0,00</b></div>
     <div><small>Próxima recarga</small><b id="nextValeRecharge">Nenhuma programada</b></div>
    </div>
   </div>
@@ -1278,7 +1278,7 @@ function initTheme(){
   applyTheme(saved);
 }
 
-function render(){let arr=monthItems(),valeExpenses=monthValeExpenses(),allExpenses=[...arr,...valeExpenses],inc=sum(arr,'Receita'),exp=sum(allExpenses,'Despesa'),pend=sum(arr,'Despesa','Pendente'),received=sum(arr,'Receita','Pago');renderValeAlimentacao();$('monthName').textContent=new Date(month+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('totalBalance').textContent=fmt(bankRealizedBalance());$('bankForecast').textContent=fmt(bankProjectedBalance());$('valeHeaderSpent').textContent=fmt(sum(valeExpenses,'Despesa'));$('headIncome').textContent=fmt(inc);$('headExpense').textContent=fmt(exp);$('received').textContent=fmt(received);const paidBankExpenses=sum(arr,'Despesa','Pago'),pendingIncome=arr.filter(x=>x.type==='Receita'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0);$('spentFromBank').textContent=fmt(paidBankExpenses);$('incomePendingSummary').textContent=fmt(pendingIncome);$('toPay').textContent=fmt(pend);
+function render(){let arr=monthItems(),valeExpenses=monthValeExpenses(),allExpenses=[...arr,...valeExpenses],inc=sum(arr,'Receita'),exp=sum(allExpenses,'Despesa'),received=sum(arr,'Receita','Pago');renderValeAlimentacao();$('monthName').textContent=new Date(month+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('totalBalance').textContent=fmt(bankRealizedBalance());$('bankForecast').textContent=fmt(bankProjectedBalance());$('valeHeaderSpent').textContent=fmt(sum(valeExpenses,'Despesa'));$('headIncome').textContent=fmt(inc);$('headExpense').textContent=fmt(exp);$('received').textContent=fmt(received);const paidBankExpenses=sum(arr,'Despesa','Pago'),pendingIncome=db.items.filter(x=>x.type==='Receita'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0),pendingExpenses=db.items.filter(x=>x.type==='Despesa'&&x.status==='Pendente'&&String(x.due||x.date||'').slice(0,7)===month).reduce((n,x)=>n+(Number(x.value)||0),0);$('spentFromBank').textContent=fmt(paidBankExpenses);$('incomePendingSummary').textContent=fmt(pendingIncome);$('toPay').textContent=fmt(pendingExpenses);
 renderSpendingChart(allExpenses);let homeInv=cdiCalc();const hasHomeInvestment=investmentMovements().length>0;setHomeInvestmentValue($('homeInvestGross'),hasHomeInvestment?fmt(homeInv.gross)+' estimados ›':'Adicionar primeiro aporte ›',hasHomeInvestment);setHomeInvestmentValue($('homeInvestNet'),hasHomeInvestment?'Aplicado líquido: '+fmt(homeInv.net):'Veja seus investimentos e rendimento',hasHomeInvestment);
 const upcomingItems=[...db.items.filter(x=>x.status==='Pendente').map(x=>({...x,_upcomingDate:x.due||x.date})),...normalizeVale(db.valeAlimentacao).scheduled.map(x=>({...x,isValeScheduled:true,desc:'Recarga do Vale-alimentação',category:'Recarga programada',type:'Receita',status:'Pendente',_upcomingDate:x.date}))].filter(x=>String(x._upcomingDate||'').slice(0,7)===month).sort((a,b)=>(a._upcomingDate||'').localeCompare(b._upcomingDate||''));$('upcoming').innerHTML=upcomingItems.length?upcomingItems.slice(0,3).map(x=>x.isValeScheduled?`<div class="tx" onclick="showPage('valeAlimentacao')"><div class="symbol in">🥗</div><div class="txmain"><div class="txname">Recarga do Vale-alimentação</div><div class="txmeta">Programada • ${dateBR(x.date)}</div></div><div class="txright"><div class="txvalue green">+ ${fmt(x.value)}</div><div class="status pending">Programada</div></div></div>`:txHTML(x)).join(''):'<div class="empty">Nada por aqui ainda. Toque no + para adicionar.</div>';
 let ex=allExpenses.filter(x=>x.type==='Despesa'),incomes=db.items.filter(x=>x.type==='Receita'&&(x.status==='Pendente'?String(x.due||x.date||'').slice(0,7)===month:String(x.date||'').slice(0,7)===month));
