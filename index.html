@@ -656,6 +656,36 @@ header{padding:7px 13px 8px}
 .content{padding:12px 13px 20px}
 .page>.sectiontitle:first-child{margin:5px 2px 10px;line-height:1.25}
 @media(max-width:380px){.content{padding:10px 10px 18px}.brand{font-size:13px}.syncstate{font-size:7px}}
+
+/* Resumo superior compacto somente na aba Gastos, liberando área para os gráficos. */
+body.expenses-mode header{padding-top:5px;padding-bottom:5px}
+body.expenses-mode .monthrow{margin:4px 0 3px;gap:10px;font-size:12px}
+body.expenses-mode .monthrow button{font-size:18px}
+body.expenses-mode .financial-overview{margin-top:2px;padding:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center}
+body.expenses-mode .account-summary-card{grid-column:1;grid-row:1;padding:0}
+body.expenses-mode .balance-label,body.expenses-mode .vale-header-title{font-size:8px;letter-spacing:.35px}
+body.expenses-mode .balance{font-size:16px;line-height:1.1;margin-top:1px}
+body.expenses-mode .balance-note{font-size:7px;margin-top:1px}
+body.expenses-mode .vale-header-line{grid-column:2;grid-row:1;padding:0;border:0;align-self:center}
+body.expenses-mode .vale-header-value{font-size:16px;line-height:1.1;margin-top:1px}
+body.expenses-mode .account-summary-details{padding:3px 0 0;margin-top:3px}
+body.expenses-mode .account-compact{gap:2px 8px}
+body.expenses-mode .account-compact>div{padding:1px 0;gap:4px}
+body.expenses-mode .account-compact small{font-size:7px;line-height:1.1}
+body.expenses-mode .account-compact b{font-size:8px}
+body.expenses-mode #valeSummaryDetails{padding:2px 0 0}
+body.expenses-mode #valeSummaryDetails .account-compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.expenses-mode #valeSummaryDetails .account-compact small{font-size:7px}
+body.expenses-mode #valeSummaryDetails .account-compact b{font-size:8px}
+body.expenses-mode .account-summary-toggle{font-size:7px;margin-top:1px;padding:1px 0}
+@media(max-width:360px){
+ body.expenses-mode .financial-overview{column-gap:8px}
+ body.expenses-mode .balance{font-size:15px}
+ body.expenses-mode .vale-header-value{font-size:15px}
+ body.expenses-mode .account-compact small{font-size:6px}
+ body.expenses-mode .account-compact b{font-size:7px}
+}
+
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
@@ -1089,7 +1119,7 @@ function initAccountSummaryDetails(){const details=[$('accountSummaryDetails'),$
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
 function openValeEntry(){showPage('valeAlimentacao');$('valeMovementType').value='Consumo';toggleValeCreditCategory();const target=$('valeMovementValue');if(target){setTimeout(()=>{target.scrollIntoView({behavior:'smooth',block:'center'});target.focus({preventScroll:true})},100)}}
-function showPage(id){document.body.classList.toggle('home-mode',id==='home');document.body.classList.toggle('investment-mode',id==='investments');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
+function showPage(id){document.body.classList.toggle('home-mode',id==='home');document.body.classList.toggle('investment-mode',id==='investments');document.body.classList.toggle('expenses-mode',id==='expenses');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
 function categoryIcon(category,type){
  const key=String(category||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('pt-BR');
