@@ -875,8 +875,20 @@ body.expenses-mode .account-summary-toggle{grid-column:1/-1;grid-row:4;justify-s
 
  <button class="navitem" data-page="investments" onclick="showPage('investments')"><span class="ico">◈</span>Invest.</button>
 </div></nav></div>
+<div class="modal" id="navSettingsModal"><div class="sheet">
+ <div class="sheethead"><div><h3>Editar abas fixas</h3><p class="muted" style="font-size:11px;margin:4px 0 0">Escolha quais atalhos aparecem na barra inferior.</p></div><button class="close" type="button" aria-label="Fechar" onclick="closeNavSettings()">×</button></div>
+ <div style="display:grid;gap:12px;margin:8px 0 16px">
+  <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" checked disabled style="width:18px;height:18px;accent-color:var(--green)"> Início <small class="muted">(fixa)</small></label>
+  <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" id="navShowExpenses" style="width:18px;height:18px;accent-color:var(--green)"> Gastos</label>
+  <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" id="navShowStatement" style="width:18px;height:18px;accent-color:var(--green)"> Extrato</label>
+  <label style="display:flex;align-items:center;gap:10px;font-size:14px"><input type="checkbox" id="navShowInvestments" style="width:18px;height:18px;accent-color:var(--green)"> Investimentos</label>
+ </div>
+ <p class="muted" style="font-size:10px;margin:0 0 12px">Essa configuração fica salva neste aparelho. As abas ocultadas continuam disponíveis pelo restante do aplicativo.</p>
+ <button class="submit" type="button" onclick="saveNavSettings()">Salvar alterações</button>
+ </div></div>
 <div class="drawerback" id="drawerBack" onclick="if(event.target===this)toggleDrawer()"><div class="drawer">
  <h3>Meu Financeiro</h3>
+ <button onclick="openNavSettings()">☷ &nbsp; Editar abas fixas</button>
  <button onclick="goDrawer('unnecessary')">! &nbsp; Gastos desnecessários</button>
  <button class="theme-choice" id="themeToggle" onclick="toggleTheme()"><span>◐ &nbsp; Tema escuro</span><span id="themeState">Desativado</span></button>
  <button onclick="exportBackup();toggleDrawer()">⇩ &nbsp; Exportar backup</button>
@@ -1176,6 +1188,37 @@ function initAccountSummaryDetails(){const details=[$('accountSummaryDetails'),$
 function toggleDrawer(){$('drawerBack').classList.toggle('open')}
 function goDrawer(id){toggleDrawer();showPage(id)}
 function openValeEntry(){showPage('valeAlimentacao');$('valeMovementType').value='Consumo';toggleValeCreditCategory();const target=$('valeMovementValue');if(target){setTimeout(()=>{target.scrollIntoView({behavior:'smooth',block:'center'});target.focus({preventScroll:true})},100)}}
+const NAV_PREF_KEY='meu_financeiro_nav_tabs_v1';
+const DEFAULT_NAV_PREFS={expenses:true,statement:true,investments:true};
+function readNavPreferences(){
+ try{const saved=JSON.parse(localStorage.getItem(NAV_PREF_KEY)||'{}');return {...DEFAULT_NAV_PREFS,...saved};}
+ catch(e){return {...DEFAULT_NAV_PREFS};}
+}
+function applyNavPreferences(){
+ const prefs=readNavPreferences();
+ Object.entries(prefs).forEach(([key,visible])=>{
+  const button=document.querySelector('.navitem[data-page="'+key+'"]');
+  if(button)button.style.display=visible?'':'none';
+ });
+ const active=document.querySelector('.navitem.active');
+ if(active&&active.style.display==='none')showPage('home');
+}
+function openNavSettings(){
+ const prefs=readNavPreferences();
+ $('navShowExpenses').checked=!!prefs.expenses;
+ $('navShowStatement').checked=!!prefs.statement;
+ $('navShowInvestments').checked=!!prefs.investments;
+ $('drawerBack').classList.remove('open');
+ $('navSettingsModal').classList.add('open');
+}
+function closeNavSettings(){$('navSettingsModal').classList.remove('open')}
+function saveNavSettings(){
+ const prefs={expenses:$('navShowExpenses').checked,statement:$('navShowStatement').checked,investments:$('navShowInvestments').checked};
+ try{localStorage.setItem(NAV_PREF_KEY,JSON.stringify(prefs));}
+ catch(e){alert('Não foi possível salvar as preferências neste aparelho.');return;}
+ applyNavPreferences();
+ closeNavSettings();
+}
 function showPage(id){document.body.classList.toggle('home-mode',id==='home');document.body.classList.toggle('investment-mode',id==='investments');document.body.classList.toggle('expenses-mode',id==='expenses');document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();if(id==='investments')refreshCdi(true);window.scrollTo(0,0)}
 function setFilter(which,val,btn){filters[which]=val;btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===btn));render()}
 function categoryIcon(category,type){
@@ -1472,6 +1515,7 @@ function exportBackup(){const data=JSON.stringify({app:'Meu Financeiro',version:
 function importBackup(event){const file=event.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||!Array.isArray(data.items)||!Array.isArray(data.cards))throw new Error('Formato inválido');if(!confirm('Restaurar este backup? Os dados atuais deste navegador serão substituídos.'))return;db=applyDeletions({items:data.items,cards:data.cards,budget:Number(data.budget)||0,budgetUpdatedAt:data.budgetUpdatedAt||db.budgetUpdatedAt||null,investments:Array.isArray(data.investments)?data.investments:[],fiis:Array.isArray(data.fiis)?data.fiis:(Array.isArray(db.fiis)?db.fiis:defaultFiiPortfolio()),cdi:data.cdi&&typeof data.cdi==='object'?data.cdi:db.cdi??null,_deleted:normalizeDeleted(data._deleted),customCategories:Array.isArray(data.customCategories)?data.customCategories:[],deletedCategories:Array.isArray(data.deletedCategories)?data.deletedCategories:[],categoryStatus:data.categoryStatus&&typeof data.categoryStatus==='object'?data.categoryStatus:{},valeAlimentacao:normalizeVale(data.valeAlimentacao)});if(persist())alert('Backup restaurado com sucesso.');else throw new Error('Falha ao salvar o backup restaurado')}catch(e){alert('Não foi possível restaurar: arquivo inválido ou danificado.')}finally{event.target.value=''}};reader.readAsText(file)}
 
 initTheme();
+applyNavPreferences();
 document.body.classList.add('home-mode');
 applyHomeInvestmentVisibility();
 applyInvestmentsVisibility();
