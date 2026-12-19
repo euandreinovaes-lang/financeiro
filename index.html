@@ -1160,6 +1160,35 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
 @media(max-width:380px){
  #expenses .spend-donut-wrap{width:min(100%,292px);max-width:292px}
 }
+
+/* Corrige corte do conteúdo no centro do gráfico de gastos — v111 */
+@media(max-width:600px){
+ #expenses .spend-donut-center{
+  inset:21%;
+  overflow:visible;
+  padding:0 2px;
+ }
+ #expenses .spend-donut-center span{
+  display:block;width:100%;max-width:100%;
+  font-size:11px;line-height:1.25;
+  overflow:visible;text-overflow:clip;white-space:nowrap;
+ }
+ #expenses .spend-donut-center strong{
+  display:block;width:100%;max-width:100%;
+  font-size:clamp(18px,5.4vw,24px);
+  line-height:1.2;letter-spacing:-.65px;
+  white-space:nowrap;overflow:visible;
+ }
+ #expenses .spend-donut-center small{
+  font-size:11px;line-height:1.25;margin-top:4px;
+ }
+}
+@media(max-width:380px){
+ #expenses .spend-donut-center{inset:19%}
+ #expenses .spend-donut-center strong{font-size:clamp(17px,5vw,20px)}
+ #expenses .spend-donut-center span,
+ #expenses .spend-donut-center small{font-size:10px}
+}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
