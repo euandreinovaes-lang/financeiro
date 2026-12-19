@@ -1141,6 +1141,25 @@ details.cdi-collapsible[open]>summary{border-bottom:1px solid #454550;margin-bot
  #expenses .spend-category-icon{width:34px;height:34px}
  #expenses .spend-category-row>strong{font-size:12px}
 }
+
+/* Gastos: gráfico em destaque, ocupando a largura no celular — v110 */
+@media(max-width:600px){
+ #expenses .spend-modern-overview{grid-template-columns:minmax(0,1fr);gap:15px;padding-top:8px}
+ #expenses .spend-donut-wrap{width:min(100%,320px);max-width:320px;margin:0 auto}
+ #expenses .spend-donut{width:100%;height:auto;display:block}
+ #expenses .spend-donut-center{inset:27%}
+ #expenses .spend-donut-center span{font-size:12px}
+ #expenses .spend-donut-center strong{font-size:clamp(22px,6.5vw,29px)}
+ #expenses .spend-donut-center small{font-size:12px}
+ #expenses .spend-status-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;align-items:center}
+ #expenses .spend-status-summary>div{grid-template-columns:11px 1fr;gap:5px}
+ #expenses .spend-status-summary>div span{font-size:12px}
+ #expenses .spend-status-summary>div b{font-size:14px}
+ #expenses .spend-clear-filter{grid-column:1/-1;margin-top:2px}
+}
+@media(max-width:380px){
+ #expenses .spend-donut-wrap{width:min(100%,292px);max-width:292px}
+}
 </style></head>
 <body class="home-mode">
 <div class="authback" id="authBack" style="display:none">
