@@ -491,6 +491,29 @@ body.dark #quickModal .field input,body.dark #quickModal .field select,body.dark
 @media(max-width:380px){#quickModal,#entryModal{padding:8px}#quickModal .entry-sheet,#entryModal .entry-sheet{padding:17px;border-radius:14px;max-height:90dvh}#quickModal .quickform,#entryModal .entry-form{gap:11px}#quickModal .quickform>.formgrid{gap:10px}}
 @media(prefers-reduced-motion:reduce){#quickModal *,#entryModal *{animation:none!important;transition:none!important}}
 
+/* Lançamento rápido: aproveitamento do espaço no celular */
+#quickModal .quickform{gap:8px}
+#quickModal .sheethead{margin-bottom:10px}
+#quickModal .quickform>.field:nth-of-type(1),
+#quickModal .quickform>.field:nth-of-type(2){grid-column:span 1}
+#quickModal .quickform>.field:nth-of-type(4),
+#quickModal .quickform>.field:nth-of-type(5){grid-column:span 1}
+#quickModal .field label{margin-bottom:3px}
+#quickModal .field input,#quickModal .field select{height:37px;min-height:37px;padding:6px 9px}
+#quickModal .quicktype button{height:38px}
+#quickModal .submit{height:42px;min-height:42px;margin-top:0}
+#quickModal .entry-more{height:38px;min-height:38px}
+#quickModal .quickform>.field:nth-of-type(5) label{display:flex;align-items:center;min-height:17px}
+#quickModal #quickInstallmentToggleWrap label{min-height:37px!important;margin:0!important;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+#quickModal #quickInstallmentOptions{grid-column:1/-1}
+#quickModal #quickInstallmentPreview{font-size:10px;line-height:1.35!important;margin-top:5px!important}
+@media(max-width:380px){
+ #quickModal .quickform{gap:7px}
+ #quickModal .entry-sheet{padding:14px}
+ #quickModal .sheethead{margin-bottom:8px}
+ #quickModal .field input,#quickModal .field select{height:36px;min-height:36px;font-size:14px}
+}
+
 /* Entrada suave dos formulários */
 @keyframes financeModalBackdropIn{from{opacity:0}to{opacity:1}}
 @keyframes financeSheetRise{from{opacity:0;transform:translateY(54px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
