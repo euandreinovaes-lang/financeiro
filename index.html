@@ -1679,17 +1679,17 @@ async function initAuth(){
   try{
     const {data,error}=await supabaseClient.auth.getSession();
     if(error)throw error;
-    if(data.session){await loadCloudData(data.session.user);}
+    if(data.session){await loadCloudData(data.session.user);await refreshCdi(true);}
     else{$('authBack').style.display='flex';$('syncState').textContent='Entre na sua conta para sincronizar seus aparelhos';}
     supabaseClient.auth.onAuthStateChange((event,session)=>{
-      if(event==='SIGNED_IN'&&session){if(lastLoadedUserId!==session.user.id)setTimeout(()=>loadCloudData(session.user),0);}
+      if(event==='SIGNED_IN'&&session){if(lastLoadedUserId!==session.user.id)setTimeout(async()=>{await loadCloudData(session.user);await refreshCdi(true);},0);else refreshCdi(true);}
       if(event==='SIGNED_OUT'){currentUser=null;lastLoadedUserId=null;lastCloudUpdatedAt=null;$('authBack').style.display='flex';$('syncState').textContent='Entre na sua conta para sincronizar';updateAccountMenu();}
       if(event==='TOKEN_REFRESHED'&&session){currentUser=session.user;}
     });
   }catch(e){console.error('Falha ao recuperar sessão',e);$('authBack').style.display='flex';$('authMessage').textContent='Não foi possível recuperar sua sessão. Entre novamente.';$('syncState').textContent='Aguardando autenticação';}
   updateAccountMenu();
 }
-$('authForm').onsubmit=async e=>{e.preventDefault();if(!supabaseClient){$('authMessage').textContent='Serviço de autenticação indisponível. Verifique sua conexão.';return;}$('authSubmit').disabled=true;$('authMessage').textContent='Conectando...';const email=$('authEmail').value.trim(),password=$('authPassword').value;try{const result=await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(result.data.session){await loadCloudData(result.data.user);$('authBack').style.display='none';}}catch(err){$('authMessage').textContent=err.message||'Não foi possível autenticar.';}finally{$('authSubmit').disabled=false}};
+$('authForm').onsubmit=async e=>{e.preventDefault();if(!supabaseClient){$('authMessage').textContent='Serviço de autenticação indisponível. Verifique sua conexão.';return;}$('authSubmit').disabled=true;$('authMessage').textContent='Conectando...';const email=$('authEmail').value.trim(),password=$('authPassword').value;try{const result=await supabaseClient.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(result.data.session){await loadCloudData(result.data.user);await refreshCdi(true);$('authBack').style.display='none';}}catch(err){$('authMessage').textContent=err.message||'Não foi possível autenticar.';}finally{$('authSubmit').disabled=false}};
 function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 
