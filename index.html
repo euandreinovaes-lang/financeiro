@@ -1535,10 +1535,10 @@ html,body{
  <section id="updates" class="page">
   <div class="sectiontitle">Atualizações e correções <span class="muted">Versão atual</span></div>
   <div class="panel">
-   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 164</b><small class="muted">22/12/2026</small></div>
-   <div style="font-size:13px;font-weight:750;margin-top:9px">Projeções automáticas de CDI e FIIs após movimentações</div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Versão 165</b><small class="muted">22/12/2026</small></div>
+   <div style="font-size:13px;font-weight:750;margin-top:9px">Recalculo líquido automático após cada movimentação</div>
    <ul style="font-size:12px;line-height:1.65;color:var(--muted);padding-left:18px;margin:7px 0 0">
-    <li><b>CDI:</b> saldo bruto, rendimento bruto, IOF, IR e rendimento líquido são recalculados conforme o saldo atual após aportes, resgates e atualização da taxa.</li><li><b>FIIs:</b> valor atual da carteira, custo de aquisição e dividendos mensais estimados acompanham automaticamente compras, vendas e cotações registradas.</li><li><b>FIIs:</b> compras, vendas e dividendos atualizam a carteira e os dividendos recebidos também movimentam o saldo da conta e o Extrato.</li>
+    <li><b>CDI:</b> projeções diárias, semanais e mensais agora partem do saldo líquido atual e mostram ganho líquido estimado após impostos. Recalculadas após cada aporte, resgate ou atualização da taxa.</li><li><b>FIIs:</b> carteira, custo de aquisição e dividendos mensais estimados são recalculados com a quantidade atual de cotas após compras e vendas; cotações atualizadas alteram o valor de mercado.</li><li><b>FIIs:</b> compras, vendas e dividendos atualizam a carteira e os dividendos recebidos também movimentam o saldo da conta e o Extrato.</li>
     <li><b>Sincronização:</b> ajustes na atualização dos dados e na preservação das movimentações.</li>
     <li><b>Atualizações:</b> histórico anterior limpo e avisos limitados às áreas e funções alteradas, sem exibir saldos, aportes ou rendimentos em dinheiro.</li>
    </ul>
@@ -1552,11 +1552,11 @@ html,body{
   <div class="panel cdi-bank-breakdown"><div class="cardline"><span>Saldo bruto estimado</span><b id="cdiGrossBalance">R$ 7.595,41</b></div><div class="cardline"><span>Rendimento bruto</span><b id="cdiGrossYield" class="green">R$ 168,20</b></div><div class="cardline"><span>IOF estimado</span><b id="cdiIof">R$ 5,67</b></div><div class="cardline"><span>IR estimado</span><b id="cdiIr">R$ 33,42</b></div><div class="cardline"><span>Rendimento líquido estimado</span><b id="cdiNetYield" class="green">R$ 129,11</b></div><div class="cdi-note">IOF e IR estimados são recalculados sobre o rendimento bruto atual sempre que há aporte, resgate ou atualização do CDI. A estimativa usa a proporção tributária de referência e pode diferir do imposto efetivo de cada aplicação.</div></div>
   <div hidden aria-hidden="true"><span id="investGross"></span><span id="investYield"></span><span id="investRate"></span><span id="investReturnLine"></span><span id="investContributed"></span><span id="investMonthly"></span><span id="investLastRate"></span><span id="investMonthlyList"></span></div><div class="invest-grid"><div class="invest-stat"><small>Principal líquido investido</small><b id="investContributedView">R$ 0,00</b></div><div class="invest-stat"><small>Último CDI utilizado</small><b id="investLastRateView">Aguardando dados</b></div></div> 
   <div class="panel cdi-forecast">
-   <div class="sectiontitle" style="margin-top:0">Projeção de rendimento <span class="muted">Mantendo a taxa atual</span></div>
+   <div class="sectiontitle" style="margin-top:0">Projeção líquida de rendimento <span class="muted">Sobre o saldo atual</span></div>
    <div class="forecast-grid">
-    <div class="forecast-item"><small>Por dia útil</small><b id="forecastDayGain">R$ 0,00</b><span id="forecastDayTotal">Saldo: R$ 0,00</span></div>
-    <div class="forecast-item"><small>Por semana útil</small><b id="forecastWeekGain">R$ 0,00</b><span id="forecastWeekTotal">Saldo: R$ 0,00</span></div>
-    <div class="forecast-item"><small>Por mês útil</small><b id="forecastMonthGain">R$ 0,00</b><span id="forecastMonthTotal">Saldo: R$ 0,00</span></div>
+    <div class="forecast-item"><small>Ganho líquido por dia útil</small><b id="forecastDayGain">R$ 0,00</b><span id="forecastDayTotal">Saldo: R$ 0,00</span></div>
+    <div class="forecast-item"><small>Ganho líquido por semana útil</small><b id="forecastWeekGain">R$ 0,00</b><span id="forecastWeekTotal">Saldo: R$ 0,00</span></div>
+    <div class="forecast-item"><small>Ganho líquido por mês útil</small><b id="forecastMonthGain">R$ 0,00</b><span id="forecastMonthTotal">Saldo: R$ 0,00</span></div>
    </div>
    <div class="cdi-note" id="forecastAssumption">Projeção ilustrativa com base na última taxa diária disponível do CDI. Considera 1, 5 e 21 dias úteis, respectivamente; a taxa futura pode mudar.</div>
   </div>
@@ -2044,19 +2044,19 @@ function cdiCalc(asOf=localDate()){
 function monthSnapshots(){const movements=investmentMovements();if(!movements.length)return[];const start=movements[0].date.slice(0,7),end=localDate().slice(0,7),out=[];let d=new Date(start+'-01T12:00:00'),last=new Date(end+'-01T12:00:00');while(d<=last){const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const endDate=new Date(d.getFullYear(),d.getMonth()+1,0,12).toISOString().slice(0,10);out.push({key,value:cdiCalc(endDate).gross});d.setMonth(d.getMonth()+1)}return out.slice(-8)}
 
 function renderCdiProjection(current){
- const rate=Number(current.lastRate),base=Number(current.gross)||0;
+ const rate=Number(current.lastRate),base=Math.max(0,Number(current.netBalance)||0),taxRatio=Math.min(1,Math.max(0,Number(current.taxRatio)||0));
  const periods=[['Day',1],['Week',5],['Month',21]];
  const valid=current.lastRate!==null&&Number.isFinite(rate)&&rate>=0&&base>=0;
  for(const [name,days] of periods){
   const factor=valid?Math.pow(1+rate/100,days):1;
-  const gain=valid?base*(factor-1):0,total=valid?base*factor:base;
+  const grossGain=valid?base*(factor-1):0,netGain=grossGain*(1-taxRatio),total=base+netGain;
   const gainEl=$('forecast'+name+'Gain'),totalEl=$('forecast'+name+'Total');
-  if(gainEl)gainEl.textContent=valid?'+ '+fmt(gain):'Indisponível';
-  if(totalEl)totalEl.textContent=valid?'Saldo: '+fmt(total):'Aguardando taxa CDI';
+  if(gainEl)gainEl.textContent=valid?'+ '+fmt(netGain):'Indisponível';
+  if(totalEl)totalEl.textContent=valid?'Saldo líquido: '+fmt(total):'Aguardando taxa CDI';
  }
  const note=$('forecastAssumption');
  if(note)note.textContent=valid?
-  'Estimativa sobre o saldo bruto atual ('+fmt(base)+'), usando a última taxa diária disponível de '+rate.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:6})+'% a.d. e capitalização composta por 1, 5 e 21 dias úteis. Não é garantia: o CDI futuro varia e fins de semana/feriados não contam como dias úteis.':
+  'Projeção líquida sobre o saldo líquido atual ('+fmt(base)+'), após estimativa proporcional de impostos, usando a última taxa diária disponível de '+rate.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:6})+'% a.d. e capitalização composta por 1, 5 e 21 dias úteis. Recalculada automaticamente após cada aporte ou resgate. Não é garantia: o CDI futuro varia e fins de semana/feriados não contam como dias úteis.':
   'A projeção será exibida quando houver saldo investido e uma taxa CDI diária disponível.';
 }
 
