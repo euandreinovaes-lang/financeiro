@@ -1800,18 +1800,15 @@ function bankUniqueItems(items){
  const unique=new Map(),withoutId=[];
  (items||[]).forEach((x,index)=>{
   if(!x||x.id===undefined||x.id===null||String(x.id)===''){withoutId.push(x);return}
-  const key=String(x.id),previous=unique.get(key);
+  // O mesmo ID pode existir em estados diferentes: Pago e Pendente são registros distintos.
+  // A deduplicação e a comparação de atualização acontecem somente dentro do mesmo status.
+  const key=String(x.id)+'::'+String(x.status||'');
+  const previous=unique.get(key);
   if(!previous){unique.set(key,{item:x,index});return}
   const currentTime=Date.parse(x._updatedAt||x.updatedAt||'');
   const previousTime=Date.parse(previous.item._updatedAt||previous.item.updatedAt||'');
   const currentHasTime=Number.isFinite(currentTime),previousHasTime=Number.isFinite(previousTime);
-  let replace=false;
-  if(currentHasTime&&previousHasTime)replace=currentTime>previousTime;
-  else if(currentHasTime&&!previousHasTime)replace=true;
-  else if(!currentHasTime&&!previousHasTime){
-   const currentPaid=x.status==='Pago',previousPaid=previous.item.status==='Pago';
-   replace=currentPaid&&!previousPaid;
-  }
+  const replace=currentHasTime&&(!previousHasTime||currentTime>previousTime);
   if(replace)unique.set(key,{item:x,index});
  });
  return [...unique.values()].sort((a,b)=>a.index-b.index).map(entry=>entry.item).concat(withoutId);
