@@ -1834,7 +1834,7 @@ function bankProjectedBalance(items=db.items){
  uniqueItems.forEach(x=>{
   if(!x||x.isVale||x.isValeScheduled||x._investmentLinked||x.status!=='Pendente'||!['Receita','Despesa'].includes(x.type))return;
   const due=String(x.due||x.date||'');
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(due)||due>pendingEndDate)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(due)||due>pendingEndDate)return;
   const value=Math.max(0,Number(x.value)||0);
   if(x.type==='Receita')expectedIncome+=value;else expectedExpenses+=value
  });
