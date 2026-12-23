@@ -1672,6 +1672,16 @@ function markDeleted(type,id){if(!db._deleted)db._deleted=normalizeDeleted();if(
 function applyDeletions(data){const d=normalizeDeleted(data._deleted);return{...data,_deleted:d,items:(data.items||[]).filter(x=>!d.items.includes(String(x.id))),cards:(data.cards||[]).filter(x=>!d.cards.includes(String(x.id))),investments:(data.investments||[]).filter(x=>!d.investments.includes(String(x.id))),fiis:(data.fiis||[]).filter(x=>!d.fiis.includes(String(x.id??x.ticker)))}}
 function persist(){const previousDb=JSON.stringify(db),previousStore=localStorage.getItem(STORE),previousPending=localStorage.getItem(STORE+'_pending');try{db=applyDeletions(db);const serialized=JSON.stringify(db);localStorage.setItem(STORE,serialized);localStorage.setItem(STORE+'_pending','1');lastPersistedSnapshot=serialized;render();if(currentUser)syncToCloud();return true}catch(e){console.error('Falha ao salvar localmente',e);try{db=JSON.parse(lastPersistedSnapshot||previousStore||previousDb);render()}catch(restoreMemoryError){console.error('Falha ao recuperar dados em memória',restoreMemoryError)}try{if(previousStore===null)localStorage.removeItem(STORE);else localStorage.setItem(STORE,previousStore);if(previousPending===null)localStorage.removeItem(STORE+'_pending');else localStorage.setItem(STORE+'_pending',previousPending)}catch(restoreError){console.error('Falha ao recuperar armazenamento anterior',restoreError)}alert('Não foi possível salvar neste navegador. A alteração foi cancelada e os dados anteriores foram recuperados quando possível. Libere espaço no aparelho e tente novamente.');return false}}
 function mergeById(remote,local,deleted=[]){const blocked=new Set((deleted||[]).map(String));const map=new Map((remote||[]).map(x=>[String(x.id??JSON.stringify(x)),x]));for(const x of (local||[])){const key=String(x.id??JSON.stringify(x)),old=map.get(key);if(!old||!old._updatedAt||!x._updatedAt||new Date(x._updatedAt)>=new Date(old._updatedAt))map.set(key,x)}return Array.from(map.values()).filter(x=>!blocked.has(String(x.id)))}
+function mergeItemsByIdAndStatus(remote,local,deleted=[]){
+ const blocked=new Set((deleted||[]).map(String)),map=new Map();
+ const keyOf=x=>JSON.stringify([String(x?.id??JSON.stringify(x)),String(x?.status||'')]);
+ for(const x of (remote||[]))map.set(keyOf(x),x);
+ for(const x of (local||[])){
+  const key=keyOf(x),old=map.get(key);
+  if(!old||!old._updatedAt||!x._updatedAt||Date.parse(x._updatedAt)>=Date.parse(old._updatedAt))map.set(key,x);
+ }
+ return Array.from(map.values()).filter(x=>!blocked.has(String(x.id)));
+}
 function newestCdi(remoteCdi,localCdi){if(!remoteCdi)return localCdi??null;if(!localCdi)return remoteCdi;const rt=Date.parse(remoteCdi.updatedAt||'');const lt=Date.parse(localCdi.updatedAt||'');if(Number.isFinite(rt)&&Number.isFinite(lt))return lt>rt?localCdi:remoteCdi;if(Number.isFinite(lt))return localCdi;if(Number.isFinite(rt))return remoteCdi;return remoteCdi}
 function mergeCategoryStatus(remote,local){const out={};const names=new Set([...Object.keys(remote?.categoryStatus||{}),...Object.keys(local?.categoryStatus||{}),...(remote?.deletedCategories||[]),...(local?.deletedCategories||[])]);for(const name of names){const r=remote?.categoryStatus?.[name]||((remote?.deletedCategories||[]).includes(name)?{deleted:true,updatedAt:'1970-01-01T00:00:00.000Z'}:null);const l=local?.categoryStatus?.[name]||((local?.deletedCategories||[]).includes(name)?{deleted:true,updatedAt:'1970-01-01T00:00:00.000Z'}:null);if(!r)out[name]=l;else if(!l)out[name]=r;else out[name]=Date.parse(l.updatedAt||0)>=Date.parse(r.updatedAt||0)?l:r;}return out;}
 function mergeVale(remote,local){const r=normalizeVale(remote),l=normalizeVale(local),deleted=[...new Set([...r.deleted,...l.deleted])],deletedScheduled=[...new Set([...r.deletedScheduled,...l.deletedScheduled])];return{movements:mergeById(r.movements,l.movements,deleted),deleted,scheduled:mergeById(r.scheduled,l.scheduled,deletedScheduled),deletedScheduled};}
@@ -1682,7 +1692,7 @@ function mergeCdiBase(remote,local){
  if(l&&(!r||Date.parse(l.updatedAt||'')>=Date.parse(r.updatedAt||'')))return l;
  return r||l||null;
 }
-function mergeSnapshots(remote,local){const rd=normalizeDeleted(remote?._deleted),ld=normalizeDeleted(local?._deleted);const deleted={items:[...new Set([...rd.items,...ld.items])],cards:[...new Set([...rd.cards,...ld.cards])],investments:[...new Set([...rd.investments,...ld.investments])],fiis:[...new Set([...rd.fiis,...ld.fiis])]};const historicalRemote=(remote?.items||[]).map(x=>x.category).filter(c=>c&&!categories.includes(c));const historicalLocal=(local?.items||[]).map(x=>x.category).filter(c=>c&&!categories.includes(c));const customCategories=[...new Set([...(remote?.customCategories||[]),...(local?.customCategories||[]),...historicalRemote,...historicalLocal])];const categoryStatus=mergeCategoryStatus(remote,local);const deletedCategories=Object.keys(categoryStatus).filter(name=>categoryStatus[name]?.deleted);const rt=Date.parse(remote?.budgetUpdatedAt||''),lt=Date.parse(local?.budgetUpdatedAt||'');const localBudgetIsNewer=Number.isFinite(lt)&&(!Number.isFinite(rt)||lt>=rt);const budget=localBudgetIsNewer?local.budget:(Number.isFinite(rt)?remote.budget:(local?.budget??remote?.budget??0));const budgetUpdatedAt=localBudgetIsNewer?local.budgetUpdatedAt:(remote?.budgetUpdatedAt||local?.budgetUpdatedAt||null);return applyDeletions({items:mergeById(remote?.items,local?.items,deleted.items),cards:mergeById(remote?.cards,local?.cards,deleted.cards),budget:Number(budget)||0,budgetUpdatedAt:budgetUpdatedAt,investments:mergeById(remote?.investments,local?.investments,deleted.investments),fiis:mergeById(remote?.fiis,local?.fiis,deleted.fiis),cdi:newestCdi(remote?.cdi,local?.cdi),cdiBase:mergeCdiBase(remote?.cdiBase,local?.cdiBase),customCategories,deletedCategories,categoryStatus,valeAlimentacao:mergeVale(remote?.valeAlimentacao,local?.valeAlimentacao),_deleted:deleted})}
+function mergeSnapshots(remote,local){const rd=normalizeDeleted(remote?._deleted),ld=normalizeDeleted(local?._deleted);const deleted={items:[...new Set([...rd.items,...ld.items])],cards:[...new Set([...rd.cards,...ld.cards])],investments:[...new Set([...rd.investments,...ld.investments])],fiis:[...new Set([...rd.fiis,...ld.fiis])]};const historicalRemote=(remote?.items||[]).map(x=>x.category).filter(c=>c&&!categories.includes(c));const historicalLocal=(local?.items||[]).map(x=>x.category).filter(c=>c&&!categories.includes(c));const customCategories=[...new Set([...(remote?.customCategories||[]),...(local?.customCategories||[]),...historicalRemote,...historicalLocal])];const categoryStatus=mergeCategoryStatus(remote,local);const deletedCategories=Object.keys(categoryStatus).filter(name=>categoryStatus[name]?.deleted);const rt=Date.parse(remote?.budgetUpdatedAt||''),lt=Date.parse(local?.budgetUpdatedAt||'');const localBudgetIsNewer=Number.isFinite(lt)&&(!Number.isFinite(rt)||lt>=rt);const budget=localBudgetIsNewer?local.budget:(Number.isFinite(rt)?remote.budget:(local?.budget??remote?.budget??0));const budgetUpdatedAt=localBudgetIsNewer?local.budgetUpdatedAt:(remote?.budgetUpdatedAt||local?.budgetUpdatedAt||null);return applyDeletions({items:mergeItemsByIdAndStatus(remote?.items,local?.items,deleted.items),cards:mergeById(remote?.cards,local?.cards,deleted.cards),budget:Number(budget)||0,budgetUpdatedAt:budgetUpdatedAt,investments:mergeById(remote?.investments,local?.investments,deleted.investments),fiis:mergeById(remote?.fiis,local?.fiis,deleted.fiis),cdi:newestCdi(remote?.cdi,local?.cdi),cdiBase:mergeCdiBase(remote?.cdiBase,local?.cdiBase),customCategories,deletedCategories,categoryStatus,valeAlimentacao:mergeVale(remote?.valeAlimentacao,local?.valeAlimentacao),_deleted:deleted})}
 async function writeSnapshotCAS(userId,snapshot,expectedUpdatedAt,writeTime){
  const payload={user_id:userId,data:snapshot,updated_at:writeTime};
  const result=expectedUpdatedAt
@@ -1796,9 +1806,47 @@ function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getM
 function monthKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 
 function monthItems(){return db.items.filter(x=>(x.date||'').slice(0,7)===month)}
-function bankBalanceFromItems(items,includePending=false,endDate=localDate()){const end=endDate,seen=new Set();let balance=0;(items||[]).forEach((x,index)=>{if(!x||x.isVale||x.isValeScheduled||!['Receita','Despesa'].includes(x.type)||!(x.status==='Pago'||(includePending&&x.status==='Pendente')))return;const key=x.id!==undefined&&x.id!==null&&String(x.id)!==''?'id:'+String(x.id):'row:'+index;if(seen.has(key))return;seen.add(key);const date=x.status==='Pendente'?(x.due||x.date):x.date;if(!date||date>end)return;const value=Number(x.value)||0;if(value>0)balance+=(x.type==='Receita'?1:-1)*value});return Math.round((balance+Number.EPSILON)*100)/100}
+function bankUniqueItems(items){
+ const unique=new Map(),withoutId=[];
+ (items||[]).forEach((x,index)=>{
+  if(!x||x.id===undefined||x.id===null||String(x.id)===''){withoutId.push(x);return}
+  // O mesmo ID pode existir em estados diferentes: Pago e Pendente são registros distintos.
+  // A deduplicação e a comparação de atualização acontecem somente dentro do mesmo status.
+  const key=String(x.id)+'::'+String(x.status||'');
+  const previous=unique.get(key);
+  if(!previous){unique.set(key,{item:x,index});return}
+  const currentTime=Date.parse(x._updatedAt||x.updatedAt||'');
+  const previousTime=Date.parse(previous.item._updatedAt||previous.item.updatedAt||'');
+  const currentHasTime=Number.isFinite(currentTime),previousHasTime=Number.isFinite(previousTime);
+  const replace=currentHasTime&&(!previousHasTime||currentTime>previousTime);
+  if(replace)unique.set(key,{item:x,index});
+ });
+ return [...unique.values()].sort((a,b)=>a.index-b.index).map(entry=>entry.item).concat(withoutId);
+}
+function bankBalanceFromItems(items,includePending=false,endDate=localDate()){
+ const end=endDate;let balance=0;
+ bankUniqueItems(items).forEach(x=>{
+  if(!x||x.isVale||x.isValeScheduled||!['Receita','Despesa'].includes(x.type)||!(x.status==='Pago'||(includePending&&x.status==='Pendente')))return;
+  const date=x.status==='Pendente'?(x.due||x.date):x.date;
+  if(!date||date>end)return;
+  const value=Number(x.value)||0;
+  if(value>0)balance+=(x.type==='Receita'?1:-1)*value
+ });
+ return Math.round((balance+Number.EPSILON)*100)/100
+}
 function bankRealizedBalance(items=db.items){return bankBalanceFromItems(items,false,localDate())}
-function bankProjectedBalance(items=db.items){const current=bankRealizedBalance(items),seen=new Set();const selected=(items||[]).filter((x,index)=>{if(!x||x.type!=='Receita'||x.status!=='Pendente'||x.isVale||x.isValeScheduled||String(x.due||x.date||'').slice(0,7)!==month)return false;const key=x.id!==undefined&&x.id!==null&&String(x.id)!==''?'id:'+String(x.id):'row:'+index;if(seen.has(key))return false;seen.add(key);return true});const expectedIncome=selected.reduce((total,x)=>total+Math.max(0,Number(x.value)||0),0);return Math.round((current+expectedIncome+Number.EPSILON)*100)/100}
+function bankProjectedBalance(items=db.items){
+ const today=localDate(),todayMonth=today.slice(0,7),selectedMonth=month,isPastMonth=selectedMonth<todayMonth,pendingEndDate=selectedMonth+'-31',realizedEndDate=isPastMonth?pendingEndDate:today,uniqueItems=bankUniqueItems(items),current=bankBalanceFromItems(uniqueItems,false,realizedEndDate);
+ let expectedIncome=0,expectedExpenses=0;
+ uniqueItems.forEach(x=>{
+  if(!x||x.isVale||x.isValeScheduled||x._investmentLinked||x.status!=='Pendente'||!['Receita','Despesa'].includes(x.type))return;
+  const due=String(x.due||x.date||'');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(due)||due>pendingEndDate)return;
+  const value=Math.max(0,Number(x.value)||0);
+  if(x.type==='Receita')expectedIncome+=value;else expectedExpenses+=value
+ });
+ return Math.round((current+expectedIncome-expectedExpenses+Number.EPSILON)*100)/100
+}
 function nextPendingIncome(){return db.items.filter(x=>x.type==='Receita'&&x.status==='Pendente').sort((a,b)=>(a.due||a.date||'9999-12-31').localeCompare(b.due||b.date||'9999-12-31'))[0]||null}
 function monthValeExpenses(){return normalizeVale(db.valeAlimentacao).movements.filter(m=>m.type==='Consumo'&&(m.date||'').slice(0,7)===month).map(m=>({id:'vale:'+m.id,valeId:String(m.id),isVale:true,type:'Despesa',value:Number(m.value)||0,desc:m.category||'Consumo do vale',category:m.category||'Alimentação',date:m.date,status:'Pago'}))}
 let selectedSpendCategory=null;
